@@ -231,7 +231,7 @@ function plateMat(k) {
   return (PLATE[t] ||= (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 80); x.strokeStyle = '#111'; x.lineWidth = 7; x.strokeRect(6, 6, 244, 68); x.fillStyle = '#111'; x.font = '900 44px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 43); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: tx }); })());
 }
 const plateGeo = new THREE.PlaneGeometry(1, 0.31); let plateN = 0;
-function addPlates(g, w, y, zf, zb) { const k = plateN++; [[zf, 0], [zb, Math.PI]].forEach(([z, r]) => { const m = new THREE.Mesh(plateGeo, plateMat(k)); m.scale.setScalar(w); m.position.set(0, y, z); m.rotation.y = r; g.add(m); }); }
+function addPlates(g, w, y, zf, zb, yb = y) { const k = plateN++; [[zf, 0, y], [zb, Math.PI, yb]].forEach(([z, r, y]) => { const m = new THREE.Mesh(plateGeo, plateMat(k)); m.scale.setScalar(w); m.position.set(0, y, z); m.rotation.y = r; g.add(m); }); }
 function wheel(t, x, y, z, r, w) {
   pmesh(t, new THREE.CylinderGeometry(r, r, w, LOWQ ? 10 : 20), 0x1c1c1e, x, y, z, 1, 1, 1, 0, Math.PI / 2);
   if (LOWQ) { pmesh(t, new THREE.CylinderGeometry(r * 0.62, r * 0.62, w + 0.03, 8), 0xc9ced4, x, y, z, 1, 1, 1, 0, Math.PI / 2); return; }
@@ -257,6 +257,20 @@ function makeCar2(color) {                                                // mob
   }); g.add(m); addPlates(g, 0.62, 0.52, 2.155, -2.155); return g;
 }
 function makeCar(color) { const g = new THREE.Group(), c = makeCar2(color); c.rotation.y = Math.PI; c.scale.setScalar(0.92); g.add(c); return g; }   // mobil balap: depan = -z
+// helm setengah muka dengan kaca bening dan garis hitam
+function makeHelm(color) {
+  const m = new THREE.Mesh(bakeGeo('helm|' + color, (t) => {
+    const R = 0.455, end = (a) => { const c = Math.cos(a); return c > 0.35 ? 1.12 : c > -0.2 ? 1.12 + (0.35 - c) / 0.55 * 0.72 : 1.84; };          // depan terbuka, samping & belakang turun
+    pmesh(t, pGrid(36, 14, (u, v) => { const a = u * Math.PI * 2, th = Math.max(0.001, v * end(a)); return [Math.sin(th) * Math.sin(a) * R, Math.cos(th) * R * 1.02 + 0.01, Math.sin(th) * Math.cos(a) * R - 0.015]; }), color);
+    const P = []; for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, th = end(a); P.push(new THREE.Vector3(Math.sin(th) * Math.sin(a) * R, Math.cos(th) * R * 1.02 + 0.01, Math.sin(th) * Math.cos(a) * R - 0.015)); }
+    pmesh(t, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, true), 60, 0.017, 6, true), 0x222428); pmesh(t, pRound(0.6, 0.05, 0.14, 0.7, 16, 6), 0x222428, 0, 0.215, 0.415, 1, 1, 1, 0.25);
+  }, true), PMAT); m.castShadow = true; return m;
+}
+function helmOn(p, color) { if (p.helm) return; p.helm = makeHelm(color); p.helm.position.set(0, HEAD_Y, 0); p.add(p.helm); }
+function helmOff(p) { if (p.helm) { p.remove(p.helm); p.helm = null; } }
+const STANG = { y: 1.31, z: 0.44 };                                        // titik genggam (dipakai pose pengendara)
+const DUDUK_Z = 0.06, DUDUK_Y = 0.4 - DH;
+const pegangMotor = (p) => pegangStang(p, STANG.y - DUDUK_Y, STANG.z - DUDUK_Z);
 function makeMotor(color = 0x2f4f8f) {                                     // motor matik, depan = +z
   const g = new THREE.Group(), m = lodSelf(g, 'motor|' + color, (t) => {
     const D = 0x26282b; [0.9, -0.82].forEach((z) => { wheel(t, 0, 0.36, z, 0.36, 0.15); });
@@ -265,8 +279,13 @@ function makeMotor(color = 0x2f4f8f) {                                     // mo
     pmesh(t, pRound(0.4, 0.14, 0.7, 0.45, 16, 8), D, 0, 0.47, 0.22); pmesh(t, pRound(0.38, 0.42, 1.02, 0.6, 20, 12), color, 0, 0.78, -0.42, 1, 1, 1, 0.1); pmesh(t, pRound(0.3, 0.3, 0.55, 0.6, 14, 8), 0x4a4d52, 0, 0.45, -0.5);
     pmesh(t, pRound(0.36, 0.17, 0.98, 0.55, 18, 10), D, 0, 1.03, -0.4, 1, 1, 1, 0.05);                                                                          // jok
     pmesh(t, pRound(0.36, 0.26, 0.3, 0.7, 16, 10), color, 0, 1.2, 0.68); pmesh(t, pRound(0.24, 0.17, 0.08, 0.7, 14, 8), 0xfdf6dc, 0, 1.2, 0.83);                                // kepala & lampu
-    pmesh(t, new THREE.CylinderGeometry(0.025, 0.025, 0.78, 8), D, 0, 1.28, 0.6, 1, 1, 1, 0, Math.PI / 2);
-    [-1, 1].forEach((s) => { pmesh(t, pLimb(0.045, 0.045, 0.14, true), 0x111214, s * 0.32, 1.28, 0.6, 1, 1, 1, 0, s * Math.PI / 2); pmesh(t, new THREE.CylinderGeometry(0.012, 0.012, 0.24, 6), D, s * 0.27, 1.42, 0.6, 1, 1, 1, 0, s * -0.3); pmesh(t, pRound(0.16, 0.1, 0.03, 0.7, 12, 6), D, s * 0.32, 1.55, 0.6); });
+    // stang melengkung ke arah pengendara, gagang karet, tuas rem, dan spion bertangkai di atasnya
+    pmesh(t, new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), D, 0, 1.31, 0.62, 1, 1, 1, 0, Math.PI / 2);
+    [-1, 1].forEach((s) => {
+      const bar = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.15, 1.31, 0.62], [0.2, 1.315, 0.55], [0.23, 1.31, STANG.z]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))), 6, 0.022, 6); pmesh(t, bar, D);
+      pmesh(t, pLimb(0.03, 0.033, 0.17, true), 0x0f1011, s * 0.22, STANG.y, STANG.z, 1, 1, 1, 0, s * Math.PI / 2); pmesh(t, pLimb(0.01, 0.01, 0.16, true), 0xb9bec4, s * 0.22, STANG.y, STANG.z + 0.075, 1, 1, 1, 0, s * Math.PI / 2);
+      pmesh(t, pLimb(0.011, 0.011, 0.26, true), D, s * 0.19, 1.33, 0.6, 1, 1, 1, Math.PI - 0.12, s * 0.45); pmesh(t, pRound(0.15, 0.1, 0.035, 0.7, 12, 6), D, s * 0.33, 1.6, 0.63);
+    });
     pmesh(t, pLimb(0.075, 0.06, 0.5, true), 0x8d9298, -0.2, 0.42, -0.45, 1, 1, 1, 1.45); pmesh(t, pRound(0.22, 0.1, 0.07, 0.6, 12, 6), 0xc62f2b, 0, 0.92, -0.95);
-  }); g.add(m); addPlates(g, 0.34, 0.62, 1.245, -0.985); return g;
+  }); g.add(m); addPlates(g, 0.34, 0.62, 1.245, -0.975, 0.8); return g;
 }

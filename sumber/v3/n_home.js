@@ -9,7 +9,7 @@ function house(x, z, wall, roof, name, w = 10, d = 8) {
   const b = building(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 3.6, wall, roof);
   door(x, z - d / 2 - 0.05, 'N', 0x7a4f2b); windowBand(b, 'N');
   plane(x - w / 2 - 1, z - d / 2 - 3, x + w / 2 + 1, z - d / 2, 0x8fcf7a, 0.04);   // halaman
-  for (let i = 0; i <= w + 2; i += 1.2) sbox(x - w / 2 - 1 + i, 0.4, z - d / 2 - 3, 0.16, 0.8, 0.1, 0xffffff);
+  for (let i = 0; i <= w + 2; i += 1.2) if (Math.abs(i - w / 2 - 1) > 1.5) sbox(x - w / 2 - 1 + i, 0.4, z - d / 2 - 3, 0.16, 0.8, 0.1, 0xffffff);
   [-w / 2 + 1, w / 2 - 1].forEach((dx) => { SB.bushes.push([x + dx, 0.35, z - d / 2 - 0.9, 0.45]); SB.flowers.push([x + dx, 0.7, z - d / 2 - 0.9, 0.28]); });
   if (name) label(name, x, 7.6, z, 1.0);
   return b;
@@ -35,14 +35,14 @@ const PARK_SLOT = { x: -37 + 9 * 3, z: 51 };
 // ---------- motor & helm pemain ----------
 let riding = false, myMotor = null, helmet = null;
 function startRiding() {
-  myMotor = makeMotor(meP() ? 0xd9577a : 0x3b7dd8); myMotor.position.y = -(0.4 - DH); player.add(myMotor);
-  helmet = new THREE.Mesh(new THREE.SphereGeometry(0.41, 20, 14, 0, Math.PI * 2, 0, Math.PI / 1.85), mat(0xffffff)); helmet.position.set(0, HEAD_Y + 0.03, -0.03); helmet.rotation.x = -0.25; player.add(helmet);
+  myMotor = makeMotor(meP() ? 0xd9577a : 0x3b7dd8); myMotor.position.set(0, -DUDUK_Y, -DUDUK_Z); player.add(myMotor);
+  helmet = makeHelm(0xffffff); helmet.position.set(0, HEAD_Y, 0); player.add(helmet);
   riding = true; ridePose(true);
 }
 function ridePose(on) {
   player.position.y = on ? 0.4 - DH : 0;
   player.legL.rotation.x = player.legR.rotation.x = on ? -1.2 : 0;
-  player.armL.rotation.x = player.armR.rotation.x = on ? -1.1 : 0;
+  if (on) pegangMotor(player); else player.armL.rotation.x = player.armR.rotation.x = 0;
 }
 function parkMotor() {
   if (!riding) return;
@@ -147,7 +147,7 @@ function homeMorning() {
 }
 function leaveHome(how) {
   closeModal(); paused = true; $('modal').classList.remove('low'); homeView(false);
-  if (player.spoon) { player.armR.remove(player.spoon); player.spoon = null; }
+  if (player.spoon) { player.spoon.removeFromParent(); player.spoon = null; }
   fade(how === 'motor' ? 'Memakai helm & menyalakan motor…' : 'Berangkat ke sekolah…', 800, () => {
     sitPose(player, false);
     goOutside(HOME.x, HOME.z - 7, Math.PI);

@@ -162,6 +162,12 @@ function addHijab(t, c, long, hi) {
   pmesh(t, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), hi ? 40 : 14, 0.027, hi ? 8 : 4, true), darker(c, 0.93));
   pmesh(t, pCloth(long ? [[0.2, 1.68], [0.215, 1.56], [0.27, 1.48], [0.35, 1.38], [0.385, 1.2], [0.4, 1.0], [0.41, 0.84]] : [[0.2, 1.68], [0.215, 1.56], [0.27, 1.48], [0.345, 1.38], [0.37, 1.25], [0.375, 1.12]], hi, 0.84, 9, 0.016, 36), c, 0, 0, 0.012);
 }
+function addFist(t, skin, y, s, hi) {                                                       // tangan menggenggam (stang motor)
+  if (!hi) { pmesh(t, pSph(0.06, false), skin, 0, y - 0.05, 0.005); return; }
+  pmesh(t, pRound(0.062, 0.085, 0.1, 0.7, 12, 8), skin, 0, y - 0.03, -0.004);
+  [-0.036, -0.012, 0.012, 0.036].forEach((x) => { pmesh(t, pLimb(0.0145, 0.014, 0.034, true), skin, x, y - 0.052, 0.036, 1, 1, 1, 0.25); pmesh(t, pLimb(0.014, 0.0135, 0.03, true), skin, x, y - 0.092, 0.03, 1, 1, 1, 1.35); });
+  pmesh(t, pLimb(0.016, 0.014, 0.045, true), skin, s * -0.04, y - 0.045, -0.03, 1, 1, 1, 0.5, s * -0.35);
+}
 function addHand(t, skin, y, s, hi) {                                                       // telapak + lima jari
   if (!hi) { pmesh(t, pSph(0.055, false), skin, 0, y - 0.055, 0, 0.62, 1.35, 1); return; }
   pmesh(t, pRound(0.055, 0.105, 0.1, 0.7, 12, 8), skin, 0, y - 0.045, 0);
@@ -217,12 +223,13 @@ function makePerson(o = {}) {
     const u = new THREE.Group(); u.rotation.z = s * 0.13; a.add(u);
     u.add(lodMesh(g, `lenganA|${sleeve}`, (t, hi) => pmesh(t, pLimb(0.08, 0.066, 0.28, hi), sleeve)));
     const f = new THREE.Group(); f.position.y = -0.28; u.add(f); a.fore = f;
-    f.add(lodMesh(g, `lenganB|${sleeve}|${skin}|${s}`, (t, hi) => {
+    const lower = (fist) => (t, hi) => {
       pmesh(t, pLimb(0.066, 0.05, 0.19, hi), sleeve);
       pmesh(t, new THREE.CylinderGeometry(0.056, 0.058, 0.04, hi ? 14 : 7), darker(sleeve, 0.94), 0, -0.2, 0);              // manset
       pmesh(t, new THREE.CylinderGeometry(0.036, 0.036, 0.06, hi ? 10 : 5), skin, 0, -0.235, 0);
-      addHand(t, skin, -0.245, s, hi);
-    }));
+      (fist ? addFist : addHand)(t, skin, -0.245, s, hi);
+    }, key = `lenganB|${sleeve}|${skin}|${s}`, fm = lodMesh(g, key, lower(false)); f.add(fm);
+    a.genggam = (on) => { fm.lodKey = key + (on ? '|genggam' : ''); fm.lodBuild = lower(on); fm.geometry = bakeGeo(fm.lodKey, fm.lodBuild, g.near); };
     const h = new THREE.Object3D(); h.position.y = -0.31; f.add(h); a.hand = h; return a;
   };
   g.armL = mkArm(1); g.armR = mkArm(-1);
@@ -269,6 +276,12 @@ function makePerson(o = {}) {
 }
 let bagGeo = null;
 const BAGGEO = () => (bagGeo ||= pRound(0.36, 0.44, 0.18, 0.45, 20, 12));
+// kedua tangan menggenggam titik (y, z) relatif terhadap tokoh; siku dihitung dari panjang lengan (dua ruas)
+function pegangStang(g, y, z) {
+  const A = 0.28, B = 0.3, dy = 1.385 - y, d = Math.min(A + B - 0.005, Math.hypot(dy, z) / Math.cos(0.13));
+  const f = Math.acos((d * d - A * A - B * B) / (2 * A * B)), t = -(Math.atan2(z, dy) - Math.atan2(B * Math.sin(f), A + B * Math.cos(f)));
+  for (const a of [g.armL, g.armR]) { a.rotation.set(t, 0, 0); a.genggam(true); } g.elbow = -f; g.elbowT = t; g.elbowZ = g.elbowZL = undefined; g.pegang = true;
+}
 // g.knee / g.elbow: tekukan khusus dari pose; otomatis lepas bila kaki/lengan sudah digerakkan kode lain
 function jointTick(g) {
   const lt = g.legL.rotation.x, held = g.knee !== undefined && (g.kneeT === undefined || Math.abs(lt - g.kneeT) < 0.01);
@@ -284,6 +297,7 @@ function jointTick(g) {
     g.skirt.rotation.x = k ? m + Math.PI / 2 : m;
   }
   const eh = g.elbow !== undefined && (g.elbowT === undefined || Math.abs(g.armR.rotation.x - g.elbowT) < 0.01);
+  if (g.pegang && !eh) { g.pegang = false; g.armL.genggam(false); g.armR.genggam(false); }
   for (const a of [g.armL, g.armR]) {
     const t = a.rotation.x, me = eh && (a === g.armR || g.elbowT !== undefined);
     a.fore.rotation.x = me ? g.elbow : t > -1.3 && t < 0.9 ? -(0.16 + Math.max(0, -t) * 0.4) : -0.05;

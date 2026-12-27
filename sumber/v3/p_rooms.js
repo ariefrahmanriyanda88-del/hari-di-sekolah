@@ -462,8 +462,8 @@ const VLEN = (v) => (v.car ? 4.4 : 2.1);
 function seatParent(v) {
   const p = v.parent; p.rotation.set(0, 0, 0); p.walkT = 0;
   if (v.car) { p.position.set(-0.45, 0.06, 0.2); p.scale.setScalar(0.72); }                 // setir kanan
-  else { p.scale.setScalar(1); p.position.set(0, 0.4 - DH, -0.1); }
-  p.legL.rotation.x = p.legR.rotation.x = -1.2; p.armL.rotation.x = p.armR.rotation.x = -1.1;
+  else { p.scale.setScalar(1); p.position.set(0, DUDUK_Y, DUDUK_Z); }
+  p.legL.rotation.x = p.legR.rotation.x = -1.2; if (v.car) p.armL.rotation.x = p.armR.rotation.x = -1.1; else pegangMotor(p);
   v.g.add(p);
 }
 function laneFree(dir, z, x0, x1, me) {                 // apakah ruas lajur kosong (untuk masuk/keluar teluk & muncul)
@@ -476,11 +476,11 @@ function spawnVehicle(mode, x) {
   const g = new THREE.Group();
   g.add(car ? makeCar2([0xd9d9d9, 0x2b2b2b, 0xc0392b, 0x2f5d8a, 0x8a8f96][k % 5]) : makeMotor([0x2f4f8f, 0x222222, 0xc0392b, 0x2f8a5c][k % 4]));
   const v = { g, car, dir, mode, state: 'jalan', t: 0, kid: null, slot: null, speed: car ? 9 : 8.5 };
-  v.parent = makePerson(ADULTS[k % ADULTS.length]); seatParent(v);
+  v.parent = makePerson(car ? ADULTS[k % ADULTS.length] : { ...ADULTS[k % ADULTS.length], peci: null }); if (!car) helmOn(v.parent, [0x2b2d31, 0xf4f4f4, 0xb3261e, 0x1f4e8c][k % 4]); seatParent(v);
   g.position.set(sx, 0, z); g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
   if (mode === 'antar') {
     const c = kid(k); v.kid = c;
-    if (!car) { c.position.set(0, 0.46 - DH, -0.65); c.legL.rotation.x = c.legR.rotation.x = -1.2; g.add(c); }   // dibonceng
+    if (!car) { c.position.set(0, 0.46 - DH, -0.52); c.legL.rotation.x = c.legR.rotation.x = -1.2; pegangStang(c, 1.06, 0.4); c.legL.rotation.z = 0.3; c.legR.rotation.z = -0.3; helmOn(c, 0xf4f4f4); g.add(c); }   // dibonceng
     else { c.visible = false; scene.add(c); }
     v.lepas = car || Math.random() < 0.5;                        // orang tua turun melepas anaknya
   }
@@ -570,7 +570,7 @@ const DOA_ORTU = ["Belajar yang rajin, ya Nak. Bismillah.", 'Hati-hati, jangan l
 function antarScene(v, dt) {
   const g = v.g, x = g.position.x, c = v.kid, p = v.parent;
   if (v.step === 0 && v.t > 0.6) {                               // anak turun
-    if (c.parent === g) { g.remove(c); c.legL.rotation.x = c.legR.rotation.x = 0; }
+    if (c.parent === g) { g.remove(c); helmOff(c); c.legL.rotation.z = c.legR.rotation.z = 0; c.armL.rotation.x = c.armR.rotation.x = 0; c.legL.rotation.x = c.legR.rotation.x = 0; }
     c.position.set(x - 0.6, 0, KERB); c.rotation.y = 0; c.visible = true; scene.add(c); npcs.push(c);
     if (v.lepas) { g.remove(p); p.scale.setScalar(1); p.position.set(x + (v.car ? 0 : 0.3), 0, v.car ? BAY_Z + 1.5 : BAY_Z); p.rotation.set(0, 0, 0); p.legL.rotation.x = p.legR.rotation.x = p.armL.rotation.x = p.armR.rotation.x = 0; scene.add(p); }
     v.step = 1;
@@ -616,7 +616,7 @@ function jemputScene(v, dt) {
     if (!w.arrived && moveTo(w, x - 0.6, KERB, 3, dt) < 0.3) { w.arrived = true; w.rotation.y = Math.PI; playAnim(w, 'salim', 1.3); playAnim(v.parent, 'beritangan', 1.3); bubble(w, pick(["Assalamu'alaikum, Ayah!", 'Ibu! Lama menunggu.', 'Alhamdulillah, dijemput.']), 1600); setTimeout(() => bubble(v.parent, pick(["Wa'alaikumussalam. Bagaimana sekolahnya hari ini?", 'Ayo pulang, Nak.']), 1800), 900); v.t = 0; }
     if (w.arrived && v.t > 2.2) {
       trfRemove(w);
-      if (!v.car) { w.position.set(0, 0.46 - DH, -0.65); w.rotation.set(0, 0, 0); w.legL.rotation.x = w.legR.rotation.x = -1.2; g.add(w); }
+      if (!v.car) { w.position.set(0, 0.46 - DH, -0.52); w.rotation.set(0, 0, 0); w.legL.rotation.x = w.legR.rotation.x = -1.2; pegangStang(w, 1.06, 0.4); w.legL.rotation.z = 0.3; w.legR.rotation.z = -0.3; helmOn(w, 0xf4f4f4); g.add(w); }
       v.picked = true; v.t = 0.6;
     }
   }

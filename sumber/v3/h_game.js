@@ -233,7 +233,7 @@ function eatScene() {
       [['🤲 Aamiin, kembalikan nampan', () => {
         addPts(5); toast('+5 ⭐ Makanan habis & nampan dikembalikan');
         holdTray(false); sitPose(player, false); ktMarker.visible = true; eatingCam = false; $('modal').classList.remove('low');
-        if (player.spoon) { player.armR.remove(player.spoon); player.spoon = null; }
+        if (player.spoon) { player.spoon.removeFromParent(); player.spoon = null; }
         if (lunchMode) { lunchMode = false; closeModal(); leaveInterior(); setTimeout(santaiObj, 700); return; }
         breakEnd = performance.now() + 4 * 60 * 1000;
         modal(`<div class="tag">Istirahat masih berlanjut</div><div class="big">Waktunya bebas! 🎉</div>
