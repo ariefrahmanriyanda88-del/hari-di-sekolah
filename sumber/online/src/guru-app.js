@@ -7,7 +7,7 @@ const B = makeBackend();
 const C = window.HDS_CONFIG || {};
 const ADMIN = (C.admin || '').toLowerCase();
 const SUBJ = DATA.subjects, KELAS = DATA.classes, GURUS = DATA.gurus;
-const MODE = { auto: '🔄 Otomatis (bergantian)', arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap' };
+const MODE = { auto: '🔄 Otomatis (bergantian)', arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan' };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -149,7 +149,7 @@ function shell() {
   const tabs = [['soal', '📝', 'Soal'], ['materi', '📚', 'Materi'], ['nilai', '📊', 'Nilai'], ['kode', '🔑', 'Kode kelas']];
   if (isAdmin()) tabs.push(['guru', '👥', 'Guru']);
   app.innerHTML = `
-  <header><div><b>${esc(S.guru.panggilan || S.guru.nama)}</b><span>${isAdmin() ? 'Admin sekolah' : 'Guru'}${B.demo ? ' · demo' : ''}</span></div><span class="hb"><a class="btn small" id="asguru" href="#" title="Masuk ke game sebagai tokoh ustadz/ustadzah">🧑‍🏫 Masuk game sebagai guru</a><a class="btn small" href="./">🎮 Game</a><button class="btn small" id="out">Keluar</button></span></header>
+  <header><div><b>${esc(S.guru.panggilan || S.guru.nama)}</b><span>${isAdmin() ? 'Admin sekolah' : 'Guru'}${B.demo ? ' · demo' : ''}</span></div><span class="hb"><a class="btn small" id="asguru" href="#" title="Masuk ke game sebagai tokoh ustadz/ustadzah">🧑‍🏫 Masuk game sebagai guru</a><a class="btn small" href="${gameUrl()}?s=iqra" target="_blank" rel="noopener" title="Buka game seperti yang dimainkan murid">🎮 Game</a><button class="btn small" id="out">Keluar</button></span></header>
   <nav>${tabs.map(([k, i, t]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}"><i>${i}</i>${t}<em id="badge-${k}"></em></button>`).join('')}</nav>
   <main id="view"></main>`;
   $('#out').onclick = () => { S.guru = null; B.logout(); };
@@ -376,7 +376,7 @@ function editorMateri() {
 
 // =============================== NILAI ===============================
 const fmtTgl = (ms) => (ms ? new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-');
-const GAME = { arena: '🗺️ Arena', battle: '⚔️ Battle', naga: '🐉 Naga', balap: '🏎️ Balap', pesawat: '✈️ Pesawat' };
+const GAME = { arena: '🗺️ Arena', battle: '⚔️ Battle', naga: '🐉 Naga', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', pesawat: '✈️ Pesawat' };
 function tabNilai() {
   const F = S.filt; const ks = myKelas();
   F.kelas = F.kelas && ks.includes(F.kelas) ? F.kelas : ks[0]; F.mapel = F.mapel || ''; F.jenis = F.jenis || 'tugas'; F.hari = F.hari ?? 30;
@@ -443,7 +443,7 @@ async function tabKode() {
   view().innerHTML = '<p class="muted pad">Memuat kode kelas…</p>';
   let docs; try { docs = await B.q('kodekelas'); } catch (e) { view().innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; return; }
   S.kode = {}; docs.forEach((d) => (S.kode[d.kelas] = d.id));
-  const ks = myKelas(), url = gameUrl();
+  const ks = myKelas(), url = gameUrl() + '?s=iqra';
   view().innerHTML = `
     <div class="bar"><h2>Kode kelas</h2>${isAdmin() ? '<button class="btn main" id="semua">✨ Buat kode yang belum ada</button>' : ''}</div>
     <p class="muted">Murid membuka game, mengisi nama dan kelas, lalu memasukkan <b>kode kelas</b> ini. Hanya murid yang tahu kodenya yang nilainya masuk ke kelas tersebut.</p>

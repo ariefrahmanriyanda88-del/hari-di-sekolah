@@ -36,7 +36,7 @@ const HDS = {
       if (!k) throw new Error('Kode kelas tidak ditemukan. Tanyakan kode kepada guru.');
       if (k.kelas !== kelas) throw new Error(`Kode ini untuk kelas ${k.kelas}. Periksa pilihan kelasmu.`);
       const docs = (await B.q('soal', [['kelas', 'array-contains-any', [kelas, 'semua']]])).filter((d) => d.aktif !== false);
-      const bank = {}, mode = {}, books = [];
+      const bank = {}, mode = {}, books = [], guru = {};
       docs.filter((d) => d.jenis === 'materi').forEach((d) => {
         const pages = String(d.isi || '').split(/\n\s*---+\s*\n/).map((x) => x.trim()).filter(Boolean).map(pageHtml);
         if (pages.length) books.push({ id: 'G_' + d.id, mapel: d.mapel, t: d.judul || 'Materi', oleh: d.guruNama || '', p: pages });
@@ -45,9 +45,10 @@ const HDS = {
         const qs = toBank(d.items || []); if (!qs.length) return;
         bank[d.mapel] = (bank[d.mapel] || []).concat(qs);
         if (d.mode && d.mode !== 'auto') mode[d.mapel] = d.mode;
+        if (d.guruNama) guru[d.mapel] = d.guruNama;
       });
       this.murid = { nama, kelas, kode }; this.aktif = true;
-      return { bank, mode, books, n: docs.length, mapel: Object.keys(bank) };
+      return { bank, mode, guru, books, n: docs.length, mapel: Object.keys(bank) };
     } catch (e) {
       if (e.code) throw new Error(pesanError(e));
       throw e;
@@ -58,7 +59,7 @@ const HDS = {
     if (B.ready) await B.ready();                                   // tunggu sesi login guru dipulihkan (jangan menimpa dengan akun anonim)
     if (!B.user()) await B.anon();
     const docs = (await B.q('soal', [['kelas', 'array-contains-any', [kelas, 'semua']]])).filter((d) => d.aktif !== false);
-    const bank = {}, mode = {}, books = [];
+    const bank = {}, mode = {}, books = [], guru = {};
     docs.filter((d) => d.jenis === 'materi').forEach((d) => {
       const pages = String(d.isi || '').split(/\n\s*---+\s*\n/).map((x) => x.trim()).filter(Boolean).map(pageHtml);
       if (pages.length) books.push({ id: 'G_' + d.id, mapel: d.mapel, t: d.judul || 'Materi', oleh: d.guruNama || '', p: pages });
@@ -67,9 +68,10 @@ const HDS = {
       const qs = toBank(d.items || []); if (!qs.length) return;
       bank[d.mapel] = (bank[d.mapel] || []).concat(qs);
       if (d.mode && d.mode !== 'auto') mode[d.mapel] = d.mode;
+      if (d.guruNama) guru[d.mapel] = d.guruNama;
     });
     this.aktif = false;
-    return { bank, mode, books, mapel: Object.keys(bank) };
+    return { bank, mode, guru, books, mapel: Object.keys(bank) };
   },
   kirimNilai(o) {
     if (!this.aktif) return Promise.resolve(false);
