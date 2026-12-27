@@ -41,7 +41,7 @@ function enterQuietMasjid(cb) {
     const me = meP(), z0 = me ? 5.6 : -6.4;
     // beberapa teman sedang beribadah masing-masing
     [[-6, 0], [-3, 1.6], [4, 0.8], [6.5, 1.8]].forEach(([x, dz], i) => {
-      const m = makePerson(me ? { putri: true, shirt: 0xffffff, bottom: 0xffffff, hijab: 0xffffff, skin: SKINS[i % 4] } : { shirt: 0xffffff, bottom: 0x6d6f73, peci: 0xffffff, tie: false, skin: SKINS[i % 4] });
+      const m = makePerson(me ? { putri: true, shirt: 0xffffff, bottom: 0xffffff, hijab: 0xffffff, skin: SKINS[i % 4] } : { shirt: 0xffffff, bottom: 0x6d6f73, peci: i % 3 === 0 ? 0xffffff : null, hair: i % 4, hairC: HAIRC[i % 3], tie: false, skin: SKINS[i % 4] });
       m.position.set(x, 0, z0 + dz); m.rotation.y = Math.PI; m.base = m.position.clone(); m.baseRot = Math.PI; m.cyc = i * 1.7; ms.add(m); sideJamaah.push(m);
     });
     const pt = innerWidth < innerHeight; msCam.set(4, pt ? 10 : 7, z0 + (pt ? 14 : 10)).add(MSJ); msLook.set(0, pt ? -1.5 : 0.5, z0 - 1).add(MSJ);

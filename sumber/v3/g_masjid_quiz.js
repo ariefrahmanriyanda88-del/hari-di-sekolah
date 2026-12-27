@@ -39,7 +39,7 @@ function buildJamaah() {
     for (let i = 0; i < 11; i++) {
       const x = -7.5 + i * 1.5;
       if (putri === me && r % 2 === 0 && i === 6) continue;                   // tempat pemain
-      const m = makePerson(putri ? { putri: true, shirt: 0xffffff, bottom: 0xffffff, hijab: 0xffffff, skin: SKINS[i % 4] } : { shirt: 0xffffff, bottom: 0x6d6f73, peci: 0xffffff, tie: false, skin: SKINS[i % 4] });
+      const m = makePerson(putri ? { putri: true, shirt: 0xffffff, bottom: 0xffffff, hijab: 0xffffff, skin: SKINS[i % 4] } : { shirt: 0xffffff, bottom: 0x6d6f73, peci: i % 3 === 0 ? 0xffffff : null, hair: i % 4, hairC: HAIRC[i % 3], tie: false, skin: SKINS[i % 4] });
       m.position.set(x, 0, z); m.rotation.y = Math.PI; m.base = m.position.clone(); ms.add(m); jamaah.push(m);
     }
   });
@@ -48,13 +48,14 @@ function pose(p, name) {
   const b = p.base || p.position; p.position.copy(b);
   p.rotation.x = 0; p.legL.rotation.x = p.legR.rotation.x = 0;
   p.armL.rotation.set(0, 0, 0); p.armR.rotation.set(0, 0, 0);
+  p.knee = ['rukuk', 'sujud', 'duduk', 'salamKanan', 'salamKiri'].includes(name) ? 0 : undefined; p.elbow = name === 'sedekap' ? -0.9 : name === 'takbir' ? -0.3 : undefined;
   const fwd = (d) => { p.position.x += Math.sin(p.rotation.y) * d; p.position.z += Math.cos(p.rotation.y) * d; };
   if (name === 'takbir') { p.armL.rotation.x = p.armR.rotation.x = -2.7; p.armL.rotation.z = 0.25; p.armR.rotation.z = -0.25; }
   if (name === 'sedekap') { p.armL.rotation.x = p.armR.rotation.x = -1.0; p.armR.rotation.z = 0.75; p.armL.rotation.z = -0.75; }
-  if (name === 'rukuk') { const a = 1.3; p.rotation.x = a; p.legL.rotation.x = p.legR.rotation.x = -a; p.position.y = 0.8 * (1 - Math.cos(a)); fwd(-0.8 * Math.sin(a)); p.armL.rotation.x = p.armR.rotation.x = -0.35; }
-  if (name === 'sujud') { const a = 1.75; p.rotation.x = a; p.legL.rotation.x = p.legR.rotation.x = -a - 1.4; p.position.y = 0.15; fwd(-0.9); p.armL.rotation.x = p.armR.rotation.x = -1.2; }
+  if (name === 'rukuk') { const a = 1.3; p.rotation.x = a; p.legL.rotation.x = p.legR.rotation.x = -a; p.position.y = HIP * (1 - Math.cos(a)); fwd(-HIP * Math.sin(a)); p.armL.rotation.x = p.armR.rotation.x = -0.35; }
+  if (name === 'sujud') { const a = 1.75; p.rotation.x = a; p.legL.rotation.x = p.legR.rotation.x = -a - 1.4; p.position.y = 0.15 - DH * Math.cos(a); fwd(-0.9 - DH * Math.sin(a)); p.armL.rotation.x = p.armR.rotation.x = -1.2; }
   if (name === 'duduk' || name === 'salamKanan' || name === 'salamKiri') {
-    p.position.y = -0.42; p.legL.rotation.x = p.legR.rotation.x = 1.45; p.armL.rotation.x = p.armR.rotation.x = -0.7;
+    p.position.y = -0.42 - DH; p.legL.rotation.x = p.legR.rotation.x = 1.45; p.armL.rotation.x = p.armR.rotation.x = -0.7;
   }
   if (name === 'salamKanan') p.rotation.z = 0, p.rotation.y = (p.baseRot ?? Math.PI) - 0.6;
   else if (name === 'salamKiri') p.rotation.y = (p.baseRot ?? Math.PI) + 0.6;

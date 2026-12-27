@@ -42,7 +42,7 @@ scene.fog = new THREE.Fog(0xbfe3f5, 140, 320);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.3, 600);
 const CAM_OFF = new THREE.Vector3();
-const CAMS = [['Dekat', 0.6], ['Sedang', 1], ['Jauh', 1.7], ['Atas (denah)', 0]];
+const CAMS = [['Dekat', 0.42], ['Sedang', 0.72], ['Jauh', 1.3], ['Atas (denah)', 0]];
 let camIdx = 1;
 function setCam(){ const portrait = innerWidth < innerHeight; const k = CAMS[camIdx][1]; if (k === 0) CAM_OFF.set(0, portrait ? 105 : 80, portrait ? 9 : 7); else CAM_OFF.set(0, (portrait ? 42 : 30) * k, (portrait ? 22 : 16) * k); camera.fov = portrait ? 62 : 52; camera.far = 600; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 setCam();

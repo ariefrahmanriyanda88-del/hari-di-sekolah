@@ -75,7 +75,7 @@ function enterHall(name, origin, D, out, onEnter, zn) {
   });
 }
 let eatingCam = false;
-const intOff = () => { const v = innerWidth < innerHeight ? new THREE.Vector3(0, 17, 14) : new THREE.Vector3(0, 12, 10); if (eatingCam) v.set(2.6, 3.4, 3.2); return v; };
+const intOff = () => { const v = innerWidth < innerHeight ? new THREE.Vector3(0, 14.5, 12) : new THREE.Vector3(0, 10, 8.4); if (eatingCam) v.set(2.2, 3.1, 2.8); return v; };
 
 // ---------- mulai hari ----------
 function startDay() {

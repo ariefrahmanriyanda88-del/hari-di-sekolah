@@ -44,7 +44,7 @@ const MY_SEAT = SEATS.find((s) => s.r === 3 && s.c === 5);
 room.userData.bag.position.set(MY_SEAT.x, 0.6, MY_SEAT.z - 0.62);
 let classmates = [], roomTeacher = null, builtFor = '';
 function sitPose(p, on) {
-  p.position.y = on ? -0.32 : 0;
+  p.position.y = on ? -0.32 - DH : 0;
   p.legL.rotation.x = p.legR.rotation.x = on ? -1.5 : 0;
   p.armL.rotation.x = p.armR.rotation.x = on ? -0.8 : 0;
   p.sitting = on;
@@ -229,7 +229,7 @@ function populateKantin() {
             if (Math.abs(x + dx - KT_SEAT.x) < 0.8 && Math.abs(z + side - KT_SEAT.z) < 0.5) return;
       if ((k++ % 3) === 2) return;
       const m = makePerson(studentModel(putri, k));
-      m.position.set(KANTIN.x + x + dx, 0, KANTIN.z + z + side); m.rotation.y = side < 0 ? 0 : Math.PI; sitPose(m, true); m.seated = true; m.position.y = -0.32;
+      m.position.set(KANTIN.x + x + dx, 0, KANTIN.z + z + side); m.rotation.y = side < 0 ? 0 : Math.PI; sitPose(m, true); m.seated = true; m.position.y = -0.32 - DH;
       addSpoon(m); m.eater = true; m.phase = Math.random() * 6; m.rate = 0.8 + Math.random() * 0.6;
       scene.add(m); ktPeople.push(m);
       const tray = npcMeal(k); tray.position.set(KANTIN.x + x + dx, 0.81, KANTIN.z + z + side * 0.45); tray.rotation.y = side < 0 ? 0 : Math.PI; scene.add(tray); ktPeople.push(tray);
@@ -294,7 +294,7 @@ function addSpoon(p) {
   const s = new THREE.Group();
   const h = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.38), mat(0xd9dde2)); h.position.z = 0.15; s.add(h);
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), mat(0xd9dde2)); b.scale.set(1, 0.4, 1.3); b.position.z = 0.36; s.add(b);
-  s.position.set(0, -0.82, 0.05); p.armR.add(s); p.spoon = s; return s;
+  if (p.armR.hand) { s.position.set(0, -0.02, 0.05); p.armR.hand.add(s); } else { s.position.set(0, -0.82, 0.05); p.armR.add(s); } p.spoon = s; return s;
 }
 // teman-teman di kantin menyuap makanan bergantian
 function updateKantin(t) {
