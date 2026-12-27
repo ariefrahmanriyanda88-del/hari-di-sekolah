@@ -9,16 +9,19 @@ function spot(origin, x, z, g) {
   return { x: origin.x + x, z: origin.z + z };
 }
 // ---------- UKS ----------
-const uks = makeHall(UKS, 18, 12, 0xf4f8fb, '#eef3f6', '#e3eaef');
+const uks = makeHall(UKS, 18, 12, 0xf0f7fa, '#eef3f6', '#e0eaef', { tirai: 0x9fd3c7 });
 const UKS_SPOTS = {};
 {
   const { add } = uks;
-  [-5, 0, 5].forEach((x) => { add(x, 0.45, -3.6, 2, 0.5, 3.6, 0xffffff, true); add(x, 0.75, -4.9, 1.6, 0.25, 0.7, 0xdfe9f5); add(x, 0.25, -3.6, 1.9, 0.5, 3.4, 0x9aa1a8);
-    add(x + 1.4, 1.4, -3.6, 0.06, 2.8, 3.6, 0x9fd3c7); });                                                                        // ranjang + tirai
-  add(7.6, 1.2, -5.2, 1.4, 2.4, 0.8, 0xffffff, true); add(7.6, 1.6, -4.79, 1.2, 0.9, 0.04, 0x8fd3f0); add(7.6, 2.1, -4.78, 0.5, 0.5, 0.03, 0xe53935);   // lemari obat
+  [-5, 0, 5].forEach((x) => { const g = uks.g; add(x, 0.45, -3.6, 2, 0.12, 3.6, 0xb9c4cc, true); iround(g, x, 0.62, -3.6, 1.9, 0.26, 3.5, 0xffffff, 0.25); iround(g, x, 0.82, -4.85, 1.5, 0.24, 0.65, 0xf2f7fb, 0.6); iround(g, x, 0.7, -2.95, 1.96, 0.26, 2.0, 0x7fc4b8, 0.25); ibox(g, x, 0.84, -3.85, 1.9, 0.04, 0.3, 0xe6f5f1);
+    [-0.88, 0.88].forEach((a) => [-5.3, -1.9].forEach((z) => icyl(g, x + a, 0.22, z, 0.035, 0.035, 0.44, 0x9aa1a8, 8))); ibox(g, x, 0.85, -5.38, 1.9, 0.7, 0.07, 0xd7dfe5);
+    iput(g, pGrid(40, 3, (u, v) => { const q = u < 0.5 ? u * 2 : (1 - u) * 2; return [(u < 0.5 ? 0.03 : -0.03) + 0.06 * Math.sin(q * 50), 2.7 - v * 2.4, -1.7 + q * 3.4, 0.95 + 0.1 * Math.sin(q * 50)]; }), 0x9fd3c7, x + 1.45, 0, -3.6); icyl(g, x + 1.45, 2.75, -3.6, 0.025, 0.025, 3.6, 0x9aa1a8, 8, { rx: Math.PI / 2 }); });                                                                        // ranjang + tirai
+  add(7.6, 1.2, -5.2, 1.4, 2.4, 0.8, 0xffffff, true); add(7.6, 1.0, -4.79, 1.2, 1.5, 0.04, 0xcfe9f3); for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) icyl(uks.g, 7.15 + i * 0.22, 0.55 + r * 0.45, -4.72, 0.06, 0.06, 0.24, [0xe0623e, 0x3b7dd8, 0x58ad4e, 0xf2a33a, 0xffffff][(i + r) % 5], 10);   // lemari obat
+  bingkai(uks.g, 7.6, 2.12, -4.8, 0.5, 0.36, 0, (x, W, H) => { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#e53935'; x.beginPath(); x.arc(W * 0.47, H * 0.5, H * 0.36, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W * 0.57, H * 0.5, H * 0.29, 0, 7); x.fill(); }, 0xffffff);   // bulan sabit merah
+  bingkai(uks.g, -5.4, 2.2, -5.78, 2.4, 1.1, 0, poster('Cuci Tangan', ['Pakai sabun 20 detik', 'Sebelum makan & sesudah dari toilet'], '#fffdf6', '#2f8fb5'));
   add(-7.4, 0.5, 2.5, 1.2, 1, 2.2, 0xb98652, true);                                                                              // meja petugas
   add(5.5, 0.08, 3, 0.6, 0.12, 0.5, 0x555b63); add(5.5, 1.1, 2.8, 0.08, 2.2, 0.08, 0x9aa1a8);                                     // timbangan & pengukur tinggi
-  add(0, 2.3, -5.85, 4, 1.1, 0.06, 0x2f8a5c);
+  bingkai(uks.g, 0.2, 2.2, -5.78, 3.2, 1.1, 0, kaligrafi('النَّظَافَةُ مِنَ الْإِيمَانِ'));
   const s = label('UKS · Unit Kesehatan Sekolah', 0, 0, 0, 0.6); scene.remove(s); s.position.set(0, 3.5, -5.7); uks.g.add(s);
   UKS_SPOTS.petugas = spot(UKS, -5.6, 2.5, uks.g);
   UKS_SPOTS.ranjang = spot(UKS, 3.2, -1.2, uks.g);
@@ -58,7 +61,7 @@ function uksRest() {
   });
 }
 // ---------- Lab Komputer ----------
-const labr = makeHall(LABR, 22, 14, 0xe8eef5, '#e6ebf0', '#d8dfe6');
+const labr = makeHall(LABR, 22, 14, 0xe6eef6, '#e6ebf0', '#d8dfe6', { tirai: 0x8fb2cf });
 const LAB_PCS = [];
 {
   const { add } = labr;
@@ -67,12 +70,12 @@ const LAB_PCS = [];
     add(0, 0.4, z, 17, 0.8, 1.0, 0xb98652, true);
     for (let c = 0; c < 6; c++) {
       const x = -7 + c * 2.8;
-      add(x, 1.15, z - 0.25, 1.1, 0.7, 0.06, 0x1f2a36); add(x, 1.15, z - 0.22, 1.0, 0.6, 0.02, [0x3b7dd8, 0x2f8a5c, 0x8f5fb0, 0xe0623e][(r + c) % 4]);
-      add(x, 0.86, z + 0.15, 0.7, 0.03, 0.25, 0x2b2f36); add(x, 0.45, z + 1.0, 0.55, 0.08, 0.5, 0x2b2f36);
+      ibox(labr.g, x, 1.25, z - 0.25, 1.1, 0.68, 0.06, 0x1f2a36); ibox(labr.g, x, 1.25, z - 0.215, 1.0, 0.58, 0.02, [0x3b7dd8, 0x2f8a5c, 0x8f5fb0, 0xe0623e][(r + c) % 4]);
+      add(x, 0.82, z + 0.15, 0.7, 0.03, 0.25, 0x3a3f46); icyl(labr.g, x + 0.5, 0.83, z + 0.15, 0.05, 0.06, 0.03, 0x24272c, 10); ibox(labr.g, x, 0.82, z - 0.25, 0.34, 0.03, 0.24, 0x24272c); ibox(labr.g, x, 0.9, z - 0.25, 0.08, 0.16, 0.05, 0x24272c); kursiKantor(labr.g, x, z + 1.0, Math.PI, 0x34506e);
       LAB_PCS.push({ x, z: z + 1.0, r, c });
     }
   }
-  add(0, 1.8, -6.85, 6, 2, 0.08, 0xffffff); add(-8.8, 0.45, -5.6, 2, 0.9, 1, 0x9b6b3c, true);
+  add(0, 1.95, -6.82, 6.2, 1.7, 0.08, 0x9aa1a8); add(0, 1.95, -6.78, 6, 1.5, 0.05, 0xffffff); bingkai(labr.g, -7, 2.2, -6.78, 2.6, 1.1, 0, poster('Tertib di Lab', ['Tangan bersih · Tanpa makanan', 'Matikan komputer setelah selesai'], '#fffdf6', '#3b5e9e')); bingkai(labr.g, 7, 2.2, -6.78, 2.6, 1.0, 0, kaligrafi('مَنْ جَدَّ وَجَدَ')); tanaman(labr.g, 10.2, -6.1); tanaman(labr.g, -10.2, 5.8); add(-8.8, 0.45, -5.6, 2, 0.9, 1, 0x9b6b3c, true);
   const s = label('Lab Komputer · 🎮 Arcade Edukasi', 0, 0, 0, 0.6); scene.remove(s); s.position.set(0, 3.5, -6.7); labr.g.add(s);
 }
 const LAB_FREE = LAB_PCS.find((p) => p.r === 2 && p.c === 3);
@@ -94,11 +97,9 @@ function enterLabRoom() {
 }
 // ---------- kursi untuk petugas/guru yang duduk ----------
 function chairAt(g, x, z, rot, c = 0x2b2b2b) {
-  const k = new THREE.Group(); k.position.set(x, 0, z); k.rotation.y = rot; g.add(k);
-  const m = (w, h, d, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); o.position.set(px, py, pz); o.castShadow = true; k.add(o); };
-  m(0.75, 0.1, 0.7, 0, 0.45, 0); m(0.75, 0.75, 0.08, 0, 0.85, -0.35); m(0.08, 0.45, 0.08, 0, 0.22, 0);
-  return k;
+  kursiKantor(g, x, z, rot, c);
 }
+function piala(g, x, y, z) { icyl(g, x, y + 0.04, z, 0.09, 0.11, 0.08, 0x3a2a1e, 14); icyl(g, x, y + 0.13, z, 0.02, 0.05, 0.12, 0xf0c445, 10); iput(g, new THREE.LatheGeometry([[0.02, 0], [0.09, 0.05], [0.11, 0.14], [0.125, 0.24]].map(([a, b]) => new THREE.Vector2(a, b)), 16), 0xf5cf4f, x, y + 0.18, z); [-1, 1].forEach((s) => iput(g, new THREE.TorusGeometry(0.055, 0.013, 6, 12), 0xf0c445, x, y + 0.32, z + s * 0.13, { ry: Math.PI / 2 })); }
 function seatPerson(p, wx, wz, rot) { p.position.set(wx, 0, wz); p.rotation.y = rot; sitPose(p, true); p.seated = true; p.homeRot = rot; }
 // ---------- Kantor Kepala Sekolah & Wakil Kepala Sekolah ----------
 //  depan: ruang tamu · belakang: 3 ruangan tertutup berpintu:
@@ -124,9 +125,9 @@ const keps = makeHall(KEPS, 26, 16, 0xf3e6cf, '#e8dcc4', '#dccfb4');
   // ruang kepala sekolah
   add(-8.75, 0.45, -5.1, 3.4, 0.9, 1.3, 0x6b4a2b, true); add(-8.75, 0.93, -5.1, 3.5, 0.07, 1.4, 0x8a5a2b);
   add(-8.75, 1.15, -4.6, 1.1, 0.25, 0.04, 0x2f6b4a);
-  add(-12.5, 1.2, -5.0, 0.6, 2.4, 2.8, 0x8a5a2b, true); [0, 1, 2].forEach((r) => [0, 1, 2].forEach((c) => add(-12.15, 0.6 + r * 0.7, -6.0 + c * 0.9, 0.2, 0.45, 0.25, 0xf5c542)));
+  add(-12.5, 1.2, -5.0, 0.6, 2.4, 2.8, 0x8a5a2b, true); [0, 1, 2].forEach((r) => [0, 1, 2].forEach((c) => piala(keps.g, -12.1, 0.42 + r * 0.7, -6.0 + c * 0.9)));
   add(-6.2, 2.1, -7.85, 1.4, 0.45, 0.04, 0xe53935); add(-6.2, 1.65, -7.85, 1.4, 0.45, 0.04, 0xffffff);
-  add(-10.8, 2.0, -7.85, 1.4, 1.0, 0.04, 0xf3efe2);
+  bingkai(keps.g, -10.9, 2.15, -7.78, 1.9, 0.9, 0, kaligrafi('بِسْمِ اللّٰهِ')); tanaman(keps.g, -5.2, -7.2, 0.95);
   [-9.9, -7.6].forEach((x) => chairAt(keps.g, x, -3.4, Math.PI, 0x3b5e9e));   // kursi tamu di depan meja
   tag('Ruang Kepala Sekolah', -8.75, 3.5, -0.6, 0.42);
   tag('Ruang Waka · Ustadz', 0, 3.5, -0.6, 0.42);
@@ -143,7 +144,7 @@ const keps = makeHall(KEPS, 26, 16, 0xf3e6cf, '#e8dcc4', '#dccfb4');
   // ruang tamu (depan kiri)
   add(-12.3, 0.4, 4.2, 1.1, 0.8, 3.6, 0x2f6b4a, true); add(-9.6, 0.4, 1.6, 3.4, 0.8, 1.1, 0x2f6b4a, true);
   add(-9.4, 0.25, 4.2, 2.4, 0.5, 1.3, 0x9b6b3c, true); add(-9.4, 0.53, 4.2, 2.5, 0.05, 1.4, 0xc9a26b);
-  add(-9.9, 0.62, 4.0, 0.3, 0.12, 0.3, 0xffffff); add(-8.9, 0.62, 4.4, 0.3, 0.12, 0.3, 0xffffff);
+  [[-9.9, 4.0], [-8.9, 4.4]].forEach(([x, z]) => { icyl(keps.g, x, 0.57, z, 0.17, 0.12, 0.03, 0xffffff, 18); icyl(keps.g, x, 0.65, z, 0.09, 0.06, 0.13, 0xffffff, 16); }); tanaman(keps.g, 12.2, 7.0);
   add(-12.3, 0.6, 7.2, 0.7, 1.2, 0.7, 0x7a4a2a); add(-12.3, 1.6, 7.2, 1.1, 1.0, 1.1, 0x3f8f44);
   tag('Ruang Tamu', -9.6, 2.5, 6.6, 0.45);
   // meja penerima tamu (depan kanan)
@@ -194,7 +195,7 @@ const TU_STAFF = [
 ];
 if (SCHOOL.demo) ['Ustadz Darmawan', 'Ustadzah Nurul', 'Ustadz Hanafi', 'Ustadzah Siti', 'Ustadz Bahar', 'Ustadzah Mutia'].forEach((p, i) => (TU_STAFF[i][0] = p));
 // gedung diperluas: lebar 34, dalam 24 · ruangan di belakang (z -12..0), lobi lapang di depan (z 0..12)
-const tur = makeHall(TUR, 34, 24, 0xe6eef3, '#dde6ec', '#cfdbe3');
+const tur = makeHall(TUR, 34, 24, 0xe6eef3, '#dde6ec', '#cfdbe3', { tirai: 0x8fb2cf });
 const TU_SPOTS = {}, TU_Q = -6.0, TU_LOKET = [4.0, 12.5];
 {
   const { add } = tur, H = 3.0, wl = 0xd5e0e8, tag = (t, x, y, z, sz = 0.42) => { const l = label(t, 0, 0, 0, sz); scene.remove(l); l.position.set(x, y, z); tur.g.add(l); };
@@ -218,7 +219,7 @@ const TU_SPOTS = {}, TU_Q = -6.0, TU_LOKET = [4.0, 12.5];
   tag('TU · Ustadzah', -13, 3.5, -0.1, 0.4); tag('TU · Ustadz', -5, 3.5, -0.1, 0.4);
   // --- ruang bendahara: meja loket panjang di belakang, kaca, dua jalur antrean bertali ---
   add(8, 0.55, -7.2, 18, 1.1, 0.8, 0xb98652, true);
-  TU_LOKET.forEach((x) => add(x, 1.75, -7.2, 4.4, 1.3, 0.05, 0xbfe3f5)); add(8.25, 1.5, -7.2, 0.12, 2.0, 0.9, 0x8a9aa6, true);
+  TU_LOKET.forEach((x) => { [-2.2, 2.2].forEach((d) => ibox(tur.g, x + d, 1.78, -7.2, 0.08, 1.4, 0.08, 0x9b6b3c)); ibox(tur.g, x, 2.46, -7.2, 4.5, 0.1, 0.1, 0x9b6b3c); const m = new THREE.Mesh(new THREE.BoxGeometry(4.3, 1.2, 0.03), new THREE.MeshLambertMaterial({ color: 0xcfeaf7, transparent: true, opacity: 0.35, depthWrite: false })); m.position.set(x, 1.85, -7.2); tur.g.add(m); }); add(8.25, 1.5, -7.2, 0.12, 2.0, 0.9, 0x8a9aa6, true);
   TU_STAFF.slice(4).forEach(([, , , , x, z]) => { chairAt(tur.g, x, z, 0); add(x, 1.35, -7.45, 0.55, 0.4, 0.06, 0x333a40); });
   TU_LOKET.forEach((x) => {
     [-1.4, 1.4].forEach((dx) => { [-6.2, -4.0, -1.8].forEach((z) => add(x + dx, 0.5, z, 0.12, 1.0, 0.12, 0x9aa1a8, true)); add(x + dx, 0.85, -4.0, 0.05, 0.06, 4.4, 0xc0392b); });
@@ -231,7 +232,8 @@ const TU_SPOTS = {}, TU_Q = -6.0, TU_LOKET = [4.0, 12.5];
   add(-13.4, 0.25, 7.0, 2.2, 0.5, 1.2, 0x9b6b3c, true); add(-13.4, 0.53, 7.0, 2.3, 0.05, 1.3, 0xc9a26b);
   add(-16.3, 0.6, 10.9, 0.7, 1.2, 0.7, 0x7a4a2a); add(-16.3, 1.6, 10.9, 1.1, 1.0, 1.1, 0x3f8f44);
   tag('Ruang Tamu TU', -13.6, 2.4, 8.6, 0.4);
-  for (let i = 0; i < 5; i++) add(8.6 + i * 1.1, 0.25, 6.4, 0.9, 0.5, 0.9, 0x8a3b5c, true);
+  for (let i = 0; i < 5; i++) { const x = 8.6 + i * 1.1; colliders.push({ x1: TUR.x + x - 0.45, z1: TUR.z + 5.95, x2: TUR.x + x + 0.45, z2: TUR.z + 6.85 }); iround(tur.g, x, 0.45, 6.4, 0.9, 0.14, 0.8, 0xa84a70, 0.4); iround(tur.g, x, 0.85, 6.78, 0.88, 0.66, 0.12, 0xa84a70, 0.45); icyl(tur.g, x, 0.2, 6.4, 0.04, 0.05, 0.4, 0x9aa1a8, 8); } ibox(tur.g, 10.8, 0.34, 6.4, 5.2, 0.07, 0.1, 0x9aa1a8); tanaman(tur.g, 15.9, 10.8, 1.25); tanaman(tur.g, 6.9, 6.5);
+  bingkai(tur.g, -13, 2.2, -11.78, 3, 1.1, 0, kaligrafi('الْأَمَانَة')); bingkai(tur.g, -5, 2.2, -11.78, 3, 1.2, 0, poster('Layanan TU', ['Surat · Legalisir · Data siswa', 'Senin–Jumat 07.30–15.30'], '#fffdf6', '#4a7a99'));
   tag('Kursi tunggu bendahara', 10.8, 1.5, 6.4, 0.3);
   TU_SPOTS.tu = spot(TUR, -5, -6.4, tur.g); TU_SPOTS.tu2 = spot(TUR, -13, -6.4, tur.g);   // di depan meja petugas, bukan di pintu TU_SPOTS.tamu = spot(TUR, -11.6, 5.2, tur.g);
   TU_SPOTS.spp = spot(TUR, 4.0, -4.3, tur.g); TU_SPOTS.lkms = spot(TUR, 12.5, -4.3, tur.g);   // antre di belakang murid, dekat loket
@@ -353,19 +355,21 @@ function roomAction(id) {
 
 // ---------- Tempat wudhu & toilet (bisa dimasuki kapan saja) ----------
 const WDR = new THREE.Vector3(820, 0, 120), TLR = new THREE.Vector3(820, 0, -120);
-const wdr = makeHall(WDR, 18, 12, 0xdfeef6, '#d3e6f0', '#c4dbe8');
+const AIR = [];   // air hanya mengalir di keran yang sedang dipakai
+const wdr = makeHall(WDR, 18, 12, 0xdfeef6, '#d3e6f0', '#c4dbe8', { tanpaJendela: true });
 const WD_SPOTS = {};
 {
   const { add } = wdr, tag = (t, x, y, z, sz = 0.45) => { const l = label(t, 0, 0, 0, sz); scene.remove(l); l.position.set(x, y, z); wdr.g.add(l); };
-  add(0, 0.45, -5.2, 16, 0.9, 1.2, 0xbfcbd3, true);                         // bak/talang wudhu
-  add(0, 0.92, -5.2, 16, 0.06, 1.0, 0x9ec7e0);                              // air
+  colliders.push({ x1: WDR.x - 8, z1: WDR.z - 5.8, x2: WDR.x + 8, z2: WDR.z - 4.6 }); ibox(wdr.g, 0, 0.42, -4.66, 16, 0.84, 0.14, 0x7fb0c4); ibox(wdr.g, 0, 0.42, -5.75, 16, 0.84, 0.14, 0x7fb0c4); ibox(wdr.g, 0, 0.86, -4.66, 16.1, 0.08, 0.22, 0xffffff); ibox(wdr.g, 0, 0.3, -5.2, 16, 0.6, 1.0, 0xdce8ee);                         // bak/talang wudhu
+  ibox(wdr.g, 0, 0.62, -5.2, 15.9, 0.03, 0.96, 0x8fd0ea, { tajam: true });                              // air
   for (let i = 0; i < 7; i++) {
     const x = -7.2 + i * 2.4;
-    add(x, 1.75, -5.7, 0.12, 0.5, 0.12, 0xc0c6cc); add(x, 1.95, -5.45, 0.1, 0.1, 0.5, 0xc0c6cc);   // keran
-    add(x, 1.4, -5.25, 0.05, 0.8, 0.05, 0x7fc4ea);                          // pancuran air
+    icyl(wdr.g, x, 1.55, -5.72, 0.09, 0.09, 0.06, 0xd5dbe0, 12, { rx: Math.PI / 2 }); icyl(wdr.g, x, 1.55, -5.52, 0.035, 0.035, 0.42, 0xc3cad0, 10, { rx: Math.PI / 2 }); icyl(wdr.g, x, 1.48, -5.32, 0.03, 0.035, 0.16, 0xc3cad0, 10); ibox(wdr.g, x, 1.64, -5.5, 0.16, 0.03, 0.05, 0xc3cad0);   // keran
+    const air = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.028, 0.46, 8), new THREE.MeshLambertMaterial({ color: 0x9fdcf5, transparent: true, opacity: 0.75 })); air.position.set(x, 1.18, -5.32); air.visible = false; wdr.g.add(air); AIR.push([air, x]);
     add(x, 0.25, -3.9, 0.7, 0.5, 0.7, 0x8a9aa6, true);                      // bangku kecil
   }
   add(0, 2.9, -5.9, 8, 0.9, 0.05, 0xffffff); tag('Hemat air · Basuh 3 kali · Doa sesudah wudhu', 0, 2.95, -5.8, 0.3);
+  for (let i = 0; i < 28; i++) for (let j = 0; j < 4; j++) ibox(wdr.g, -8.1 + i * 0.6, 1.2 + j * 0.36, -5.83, 0.57, 0.33, 0.04, [0xbfe3ee, 0xa9d6e6, 0xd3edf5, 0x8fc8dc][(i * 3 + j * 5 + (i * j) % 3) % 4], { tajam: true });   // dinding ubin
   add(-7.5, 0.04, 2, 2.6, 0.03, 4, 0x6b8f71); add(7.5, 0.04, 2, 2.6, 0.03, 4, 0x6b8f71);   // keset
   tag('Tempat Wudhu', 0, 3.4, 5.6, 0.5);
   WD_SPOTS.wudhu = spot(WDR, 0, -3.0, wdr.g);
@@ -378,7 +382,7 @@ function enterWudhuRoom() {
     toast(pendingWudhu ? `Berwudhu di keran (lingkaran kuning) sebelum ${pendingWudhu.sholat === 'mengaji' ? 'mengaji' : 'sholat ' + pendingWudhu.sholat}` : 'Tempat wudhu · berwudhu di keran (lingkaran kuning)');
   }, 'room');
 }
-const tlr = makeHall(TLR, 16, 12, 0xeef0f5, '#e6e9ef', '#d9dee6');
+const tlr = makeHall(TLR, 16, 12, 0xe4edf3, '#e6eef3', '#d6e2ea', { tanpaJendela: true });
 const TL_SPOTS = {};
 {
   const { add } = tlr, H = 2.6, tag = (t, x, y, z, sz = 0.42) => { const l = label(t, 0, 0, 0, sz); scene.remove(l); l.position.set(x, y, z); tlr.g.add(l); };
@@ -387,13 +391,14 @@ const TL_SPOTS = {};
     add(x - 2.4, H / 2, -3.7, 0.12, H, 4.6, 0x9aa7b4, true); if (i === 2) add(x + 2.4, H / 2, -3.7, 0.12, H, 4.6, 0x9aa7b4, true);
     add(x - 1.45, H / 2, -1.4, 1.8, H, 0.12, 0x9aa7b4, true); add(x + 1.45, H / 2, -1.4, 1.8, H, 0.12, 0x9aa7b4, true);
     addDoor(tlr.g, x - 0.55, -1.4, 1.1, 2.2, 1, 0x6f8fb0);
-    add(x, 0.3, -5.0, 0.9, 0.6, 1.2, 0xffffff, true);                       // kloset jongkok/duduk
-    add(x + 1.6, 0.5, -4.8, 0.8, 1.0, 0.8, 0x7fc4ea); add(x + 1.6, 0.1, -3.9, 0.35, 0.2, 0.35, 0x3b7dd8);   // bak air & gayung
+    colliders.push({ x1: TLR.x + x - 0.45, z1: TLR.z - 5.7, x2: TLR.x + x + 0.45, z2: TLR.z - 4.4 }); iround(tlr.g, x, 0.24, -4.95, 0.46, 0.44, 0.7, 0xffffff, 0.75); iround(tlr.g, x, 0.47, -4.9, 0.54, 0.09, 0.78, 0xf7fafc, 0.8); iround(tlr.g, x, 0.525, -4.86, 0.34, 0.03, 0.48, 0x9fd0e4, 0.9); iround(tlr.g, x, 0.8, -5.45, 0.62, 0.56, 0.26, 0xffffff, 0.4); icyl(tlr.g, x, 1.1, -5.45, 0.05, 0.05, 0.03, 0xc3cad0, 12);   // kloset
+    ibox(tlr.g, x + 1.6, 0.42, -5.2, 0.9, 0.84, 0.9, 0x8fbccd); ibox(tlr.g, x + 1.6, 0.8, -5.2, 0.76, 0.1, 0.76, 0x7fd0ee, { tajam: true }); icyl(tlr.g, x + 1.6, 1.2, -5.7, 0.03, 0.03, 0.24, 0xc3cad0, 8, { rx: Math.PI / 2 }); icyl(tlr.g, x + 1.45, 0.9, -5.0, 0.1, 0.08, 0.12, 0x3b7dd8, 14); icyl(tlr.g, x + 1.5, 0.2, -4.2, 0.2, 0.15, 0.4, 0xe0623e, 16);   // bak air, gayung, ember
     tag(`Bilik ${i + 1}`, x, 2.9, -1.3, 0.34);
   });
   add(-7.6, 0.85, 3, 0.8, 0.1, 3.6, 0xffffff, true); add(-7.6, 0.45, 3, 0.7, 0.8, 3.4, 0xcfd6dd, true);   // wastafel
   add(-7.95, 1.8, 3, 0.05, 1.0, 3.2, 0xbfe3f5);                             // cermin
-  [2, 3, 4].forEach((z) => add(-7.6, 1.1, z, 0.08, 0.3, 0.08, 0xc0c6cc));
+  [1.9, 3, 4.1].forEach((z) => { iround(tlr.g, -7.55, 0.93, z, 0.56, 0.12, 0.76, 0xffffff, 0.7); iround(tlr.g, -7.53, 0.975, z, 0.42, 0.05, 0.58, 0xcfe6ef, 0.8); icyl(tlr.g, -7.82, 1.06, z, 0.028, 0.028, 0.24, 0xc3cad0, 8); icyl(tlr.g, -7.72, 1.17, z, 0.024, 0.024, 0.22, 0xc3cad0, 8, { rz: Math.PI / 2 }); });
+  tanaman(tlr.g, 7.2, 5.1, 0.9);
   tag('Masuk dengan kaki kiri · keluar dengan kaki kanan', 2, 3.3, 5.6, 0.36);
   TL_SPOTS.bilik = spot(TLR, 0, 0.2, tlr.g); TL_SPOTS.cuci = spot(TLR, -6.4, 3, tlr.g);
 }
@@ -650,6 +655,7 @@ function fillWudhu() {
 }
 function updateWudhuCrowd(dt) {
   if (zone !== 'room' || !interior || interior.origin !== WDR) return;
+  AIR.forEach(([a, x]) => { a.visible = WDC.list.some((m) => m.tap === x && !m.going && Math.hypot(m.position.x - WDR.x - x, m.position.z - WDR.z + 4.5) < 0.5) || Math.hypot(player.position.x - WDR.x - x, player.position.z - WDR.z + 4.3) < 1; });
   WDC.t += dt;
   for (let i = WDC.list.length - 1; i >= 0; i--) {
     const m = WDC.list[i];

@@ -83,7 +83,7 @@ const YY_SPOT = {};
   add(-4.5, 2.1, -9.8, 3.4, 1.2, 0.05, 0xffffff); tag('Visi & Misi Yayasan', -4.5, 2.9, -9.7, 0.28);
   add(1.5, 1.1, -4.2, 0.7, 2.2, 1.6, 0x6b4a2b, true);                                 // lemari arsip
   // ruang pembina: rak & kaligrafi
-  add(-15.4, 1.1, -5, 0.6, 2.2, 3, 0x8a5a2b, true); add(-12, 2.2, -9.85, 3, 0.8, 0.05, 0x2f6b4a);
+  add(-15.4, 1.1, -5, 0.6, 2.2, 3, 0x8a5a2b, true); bingkai(g, -12, 2.2, -9.78, 3, 0.9, 0, kaligrafi('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ'));
   // ruang sekretaris: lemari arsip
   add(8.4, 1.1, -9.2, 0.8, 2.2, 1.2, 0x8a5a2b, true); add(2.6, 1.1, -9.2, 0.8, 2.2, 1.2, 0x8a5a2b, true);
   // tangga ke lantai 2 (x 9..16)
@@ -98,7 +98,7 @@ const YY_SPOT = {};
   YY_SPOT.tamu = spot(YY, 3.6, 6.2, g);
 }
 // ---------- lantai 2: Balai Pertemuan ----------
-const yy2 = makeHall(YY2, 30, 20, 0xeef1f4, '#e2e6ea', '#d4dae0');
+const yy2 = makeHall(YY2, 30, 20, 0xeef1f4, '#e2e6ea', '#d4dae0', { lantai2: true, tirai: 0x8fb2cf });
 const BALAI = [];
 {
   const { add } = yy2, g = yy2.g, tag = (t, x, y, z, sz = 0.45) => { const l = label(t, 0, 0, 0, sz); scene.remove(l); l.position.set(x, y, z); g.add(l); };

@@ -121,16 +121,17 @@ const lib = makeHall(LIB, 24, 16, 0xf1e6cf, '#efe3c9', '#e4d6b8');
   SHELVES.forEach((s, k) => {
     const rot = s.side === 'W' ? Math.PI / 2 : s.side === 'E' ? -Math.PI / 2 : 0;
     const g = new THREE.Group(); g.position.set(s.x, 0, s.side ? s.z : -7.3); g.rotation.y = rot; lib.g.add(g);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3, 0.8), mat(0x8a5a2b)); frame.position.y = 1.5; g.add(frame);
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) { const bk = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5 + ((i * 7 + r) % 3) * 0.06, 0.5), mat(spine[(i + r + k) % spine.length])); bk.position.set(-1.9 + i * 0.34, 0.5 + r * 0.7, 0.2); g.add(bk); }
-    const band = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.35, 0.05), mat(s.c)); band.position.set(0, 3.15, 0.42); g.add(band);
+    ibox(g, 0, 1.5, -0.3, 4.6, 3, 0.14, 0x7a4d26); [-2.24, 0, 2.24].forEach((x) => ibox(g, x, 1.5, 0, 0.1, 3, 0.8, 0x8a5a2b)); for (let r = 0; r < 5; r++) ibox(g, 0, 0.2 + r * 0.7, 0, 4.6, 0.08, 0.8, 0x9b6b3c);
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) { if (i % 6 === 5 && (r + k) % 2) continue; const bh = 0.44 + ((i * 7 + r) % 3) * 0.05, bx = -1.97 + i * 0.335 + (i > 5 ? 0.24 : 0), bc = spine[(i * 3 + r + k) % spine.length]; ibox(g, bx, 0.25 + r * 0.7 + bh / 2, 0.14, 0.25, bh, 0.42, bc, { polos: true, rz: i % 6 === 4 ? 0.1 : 0 }); ibox(g, bx, 0.25 + r * 0.7 + bh * 0.72, 0.355, 0.2, 0.05, 0.01, 0xf3d27a, { tajam: true, polos: true }); }
+    ibox(g, 0, 3.15, 0.05, 4.7, 0.34, 0.86, s.c, { polos: true });
     const lb = label(s.n, 0, 0, 0, 0.55); scene.remove(lb); lb.position.set(0, 3.8, 0.4); g.add(lb);
     colliders.push(s.side ? { x1: LIB.x + s.x - 0.5, z1: LIB.z + s.z - 2.4, x2: LIB.x + s.x + 0.5, z2: LIB.z + s.z + 2.4 } : { x1: LIB.x + s.x - 2.3, z1: LIB.z - 7.8, x2: LIB.x + s.x + 2.3, z2: LIB.z - 6.8 });
     if (s.side) s.x += s.side === 'W' ? 1.4 : -1.4;
     const mk = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: 0xffc83d })); mk.rotation.x = -Math.PI / 2; mk.position.set(s.x, 0.05, s.z); lib.g.add(mk);
   });
-  [[-4, 2], [4, 2]].forEach(([x, z]) => { add(x, 0.75, z, 4, 0.1, 1.6, 0xd59a5c, true); add(x, 0.37, z, 0.3, 0.74, 1, 0x6d6f73);
+  [[-4, 2], [4, 2]].forEach(([x, z]) => { add(x, 0.75, z, 4, 0.1, 1.6, 0xd59a5c, true); [-1.7, 1.7].forEach((l) => add(x + l, 0.36, z, 0.12, 0.72, 1.3, 0x8a5a2b)); [-1.3, 0, 1.3].forEach((l) => { kursiKayu(lib.g, x + l, z - 0.95, 0, 0xb98652, 0x6b4a2b); kursiKayu(lib.g, x + l, z + 0.95, Math.PI, 0xb98652, 0x6b4a2b); });
     for (let i = 0; i < 3; i++) { add(x - 1.3 + i * 1.3, 0.83, z - 0.3, 0.5, 0.05, 0.35, 0xfffaf0); } });
+  bingkai(lib.g, 11.8, 2.1, 6.2, 2.2, 1.1, -Math.PI / 2, kaligrafi('اِقْرَأْ')); tanaman(lib.g, 11.1, 3.4); tanaman(lib.g, -11.1, 6.8);
   add(8.5, 0.55, 6, 3, 1.1, 1, 0x9b6b3c, true);                  // meja pustakawan
   const s = label('Perpustakaan', 0, 0, 0, 0.9); scene.remove(s); s.position.set(0, 4.4, -7.4); lib.g.add(s);
 }

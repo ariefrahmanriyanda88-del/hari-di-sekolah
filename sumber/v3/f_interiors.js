@@ -1,13 +1,11 @@
 // ---------- ruang kelas 3D (sesuai denah kelas) ----------
 const ROOM = new THREE.Vector3(320, 0, 0);
 const room = new THREE.Group(); room.position.copy(ROOM); scene.add(room);
-const rbox = (x, y, z, w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; room.add(m); return m; };
+const rbox = (x, y, z, w, h, d, c) => perabot(room, x, y, z, w, h, d, c);
 {
   // lantai keramik
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.fillStyle = '#efe7d8'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#d8ccb6'; x.lineWidth = 3; x.strokeRect(0, 0, 128, 128);
-  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(15, 14); tx.colorSpace = THREE.SRGBColorSpace;
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(15, 14), new THREE.MeshLambertMaterial({ map: tx }));
+  halamanRuang(ROOM, 14, false);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(15, 14), new THREE.MeshLambertMaterial({ map: ubinHalus('#f1e9da', '#e9dfcb', 15, 14) }));
   fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01; fl.receiveShadow = true; room.add(fl);
   const WALL = 0xf6e7c8;
   rbox(0, 1.6, -7, 15.2, 3.2, 0.3, WALL);                 // dinding belakang
@@ -15,9 +13,11 @@ const rbox = (x, y, z, w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGe
   rbox(-1.5, 1.6, 7, 12.3, 3.2, 0.3, WALL);               // dinding depan
   rbox(7.1, 1.6, 7, 0.8, 3.2, 0.3, WALL);
   rbox(5.6, 2.95, 7, 2.2, 0.5, 0.3, WALL);
-  for (let i = 0; i < 4; i++) rbox(-7.33, 1.8, -5 + i * 3.3, 0.06, 1.5, 2.2, 0x7cc3ea);   // jendela
+  for (let i = 0; i < 4; i++) jendelaDalam(room, -7.34, 1.95, -5 + i * 3.3, 2.0, 1.3, Math.PI / 2, 0x9fc7de);   // jendela bertirai
+  bingkai(room, -5.3, 2.25, -6.8, 2.2, 0.9, 0, kaligrafi('رَبِّ زِدْنِي عِلْمًا'));
+  bingkai(room, 4.9, 2.25, -6.8, 1.3, 1.3, 0, poster('Adab di Kelas', ['Ucap salam', 'Hormati guru', 'Jaga kebersihan', 'Jujur saat ujian']));
   addDoor(room, 4.65, 7, 2.05, 2.7, 1);                     // pintu kelas: tertutup setelah masuk
-  const classBag = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.6, 0.25), mat(0x3b7dd8)); classBag.visible = false; room.add(classBag); room.userData.bag = classBag;
+  const classBag = new THREE.Mesh(BAGGEO(), mat(0x3b7dd8)); classBag.visible = false; room.add(classBag); room.userData.bag = classBag;
   rbox(-0.5, 1.75, 6.8, 6.4, 1.9, 0.12, 0x9aa1a8); rbox(-0.5, 1.75, 6.73, 6.1, 1.65, 0.05, 0xffffff);   // papan tulis
   rbox(-0.5, 0.82, 6.68, 6.2, 0.06, 0.18, 0x9aa1a8);
   rbox(-0.5, 2.95, 6.55, 0.6, 0.25, 0.5, 0x555b63);       // proyektor
@@ -29,15 +29,14 @@ const rbox = (x, y, z, w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGe
   rbox(6.5, 1.1, -6.3, 1.3, 2.2, 0.7, 0x9b6b3c);           // lemari buku
   [0.5, 1.1, 1.7].forEach((y) => rbox(6.5, y, -5.93, 1.1, 0.4, 0.05, [0xd9577a, 0x3b7dd8, 0x58ad4e][Math.round(y * 2) % 3]));
   const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.6, 12), mat(0x2f9a4a)); bin.position.set(6.8, 0.3, 5.3); room.add(bin);
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.25, 0.5, 12), mat(0xffffff)); pot.position.set(-6.8, 0.25, -6.4); room.add(pot);
-  const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), mat(0x3f9a47)); leaf.position.set(-6.8, 0.95, -6.4); room.add(leaf);
+  tanaman(room, -6.8, -6.3, 0.85);
 }
 // 36 meja & kursi (6 × 6), menghadap papan tulis
 const SEATS = [];
 for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
   const x = -4.5 + c * 1.8, z = -4.4 + r * 1.55;
-  rbox(x, 0.74, z, 1.0, 0.07, 0.6, 0xd59a5c); rbox(x - 0.42, 0.37, z, 0.06, 0.74, 0.5, 0x6d6f73); rbox(x + 0.42, 0.37, z, 0.06, 0.74, 0.5, 0x6d6f73);
-  rbox(x, 0.45, z - 0.62, 0.5, 0.06, 0.45, 0x6d6f73); rbox(x, 0.78, z - 0.85, 0.5, 0.6, 0.05, 0x6d6f73);
+  meja4(room, x, z, 1.0, 0.6, 0.74, 0xd9a566); kursiKayu(room, x, z - 0.66, 0, 0x3f7fb5);
+  if ((r * 5 + c * 3) % 4) { ibox(room, x + 0.18, 0.785, z, 0.26, 0.03, 0.34, [0xe0623e, 0x3b7dd8, 0x58ad4e, 0xf2a33a][(r + c) % 4], { ry: 0.12 }); ibox(room, x - 0.2, 0.78, z + 0.04, 0.28, 0.012, 0.36, 0xffffff, { ry: -0.08 }); }   // buku & kertas
   SEATS.push({ x, z: z - 0.62, r, c });
 }
 const MY_SEAT = SEATS.find((s) => s.r === 3 && s.c === 5);
@@ -152,22 +151,21 @@ function updateRoom(t) {
 // =====================================================================
 //  RUANGAN YANG BISA DIJELAJAHI: kantin, ruang Ustadz, ruang Ustadzah
 // =====================================================================
-function makeHall(origin, W, D, wall, floorA, floorB) {
+function makeHall(origin, W, D, wall, floorA, floorB, o = {}) {
   const g = new THREE.Group(); g.position.copy(origin); scene.add(g);
   const add = (x, y, z, w, h, d, c, col = false) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m);
+    perabot(g, x, y, z, w, h, d, c);
     if (col) colliders.push({ x1: origin.x + x - w / 2, z1: origin.z + z - d / 2, x2: origin.x + x + w / 2, z2: origin.z + z + d / 2 });
-    return m;
   };
-  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-  x.fillStyle = floorA; x.fillRect(0, 0, 64, 64); x.fillStyle = floorB; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32);
-  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(W / 2, D / 2); tx.colorSpace = THREE.SRGBColorSpace;
+
+  const tx = ubinHalus(floorA, floorB, W, D);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshLambertMaterial({ map: tx })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01; fl.receiveShadow = true; g.add(fl);
   add(0, 1.7, -D / 2, W + 0.3, 3.4, 0.3, wall, true);
   add(-W / 2, 1.7, 0, 0.3, 3.4, D, wall, true); add(W / 2, 1.7, 0, 0.3, 3.4, D, wall, true);
   add(-W / 4 - 0.9, 0.5, D / 2, W / 2 - 1.8, 1.0, 0.3, wall, true); add(W / 4 + 0.9, 0.5, D / 2, W / 2 - 1.8, 1.0, 0.3, wall, true);   // dinding depan (bawah)
-  [-1, 1].forEach((s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(W / 2 - 1.8, 2.4, 0.3), glassMat); m.position.set(s * (W / 4 + 0.9), 2.2, D / 2); g.add(m); });   // dinding depan atas (tembus pandang agar isi ruangan terlihat)
-  const top = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.8, 0.3), glassMat); top.position.set(0, 3.0, D / 2); g.add(top);
+  [-1.9, 1.9].forEach((x) => ibox(g, x, 1.36, D / 2, 0.16, 2.72, 0.36, 0x8a5a2b)); ibox(g, 0, 2.76, D / 2, 4.1, 0.14, 0.38, 0x8a5a2b);   // kusen pintu; dinding depan atas dibiarkan terbuka agar isi ruangan terlihat
+  if (!o.tanpaJendela) [-1, 1].forEach((s) => { const n = Math.max(1, Math.floor((D - 3) / 4.2)), st = (D - 2) / n; for (let i = 0; i < n; i++) jendelaDalam(g, s * (W / 2 - 0.16), 2.0, -D / 2 + 1 + st * (i + 0.5), 1.7, 1.25, -s * Math.PI / 2, o.tirai ?? 0xe8c8a0); });
+  halamanRuang(origin, D, !o.lantai2);
   addDoor(g, -1.8, D / 2, 1.8, 2.6, 1); addDoor(g, 1.8, D / 2, 1.8, 2.6, -1);   // pintu ganda: terbuka saat didekati, tertutup setelah masuk
   return { g, add, origin, W, D };
 }
@@ -178,14 +176,16 @@ const kt = makeHall(KANTIN, 22, 16, 0xf6e1c4, '#f3ead9', '#e7dcc6');
   const { add } = kt;
   add(0, 0.55, -6.4, 14, 1.1, 1.4, 0xb98652, true);                          // meja saji
   [[-5.5, 0xfff4d6], [-3, 0xd4883a], [-0.5, 0x58ad4e], [2, 0xf2a33a], [4.5, 0xffffff]].forEach(([x, c]) => { add(x, 1.25, -6.4, 1.8, 0.3, 1.0, 0xbfc5cc); add(x, 1.42, -6.4, 1.5, 0.08, 0.8, c); });
-  add(0, 2.4, -7.6, 9, 1.3, 0.1, 0x2f8a5c);                                    // poster 4 sehat 5 sempurna
+  bingkai(kt.g, -5.6, 2.35, -7.78, 3.4, 1.4, 0, poster('4 Sehat 5 Sempurna', ['🍚 Nasi · 🍗 Lauk · 🥬 Sayur', '🍌 Buah · 🥛 Susu']));
+  bingkai(kt.g, 0, 2.35, -7.78, 4.2, 1.2, 0, kaligrafi('كُلُوا وَاشْرَبُوا وَلَا تُسْرِفُوا'));
+  bingkai(kt.g, 5.6, 2.35, -7.78, 3.4, 1.4, 0, poster('Adab Makan', ['Cuci tangan · Baca doa', 'Duduk · Tangan kanan', 'Habiskan, jangan sisa'], '#fffdf6', '#e0623e'));
   for (let i = 0; i < 6; i++) add(-6 + i * 2.4, 0.05, -4.4, 1.6, 0.04, 0.6, 0xffd84d);   // garis antre
   [-6.5, 0, 6.5].forEach((x) => [-0.5, 4.5].forEach((z) => {
     add(x, 0.75, z, 4.2, 0.1, 1.3, 0xd59a5c, true); add(x, 0.37, z, 0.3, 0.74, 0.8, 0x6d6f73);
-    add(x, 0.45, z - 1.15, 4.2, 0.08, 0.45, 0x9b6b3c); add(x, 0.45, z + 1.15, 4.2, 0.08, 0.45, 0x9b6b3c);
+    [-1.15, 1.15].forEach((q) => { add(x, 0.45, z + q, 4.2, 0.08, 0.45, 0x9b6b3c); [-1.8, 1.8].forEach((l) => add(x + l, 0.21, z + q, 0.08, 0.42, 0.36, 0x55595f)); });
   }));
   [-6.5, 0, 6.5].forEach((x) => [-0.5, 4.5].forEach((z) => {               // teko air & tempat sendok di tengah meja
-    add(x, 0.92, z, 0.22, 0.26, 0.22, 0x9fd3f0); add(x + 0.45, 0.88, z, 0.16, 0.18, 0.16, 0x8a5a2b);
+    icyl(kt.g, x, 0.94, z, 0.1, 0.12, 0.28, 0x9fd3f0); icyl(kt.g, x, 1.1, z, 0.06, 0.1, 0.05, 0x3b7dd8); add(x + 0.45, 0.88, z, 0.16, 0.18, 0.16, 0x8a5a2b);
   }));
   const s = label('4 Sehat 5 Sempurna', 0, 0, 0, 0.8); scene.remove(s); s.position.set(0, 3.5, -7.4); kt.g.add(s);
 }
@@ -259,10 +259,12 @@ function buildRuang(origin, putri) {
     add(x - 0.15, 0.95, z + 1.42, 1.0, 0.2, 0.06, 0xf5f0e0);                                                              // papan nama
     const nm = label(TEACH[t].p, 0, 0, 0, 0.26); scene.remove(nm); nm.position.set(x - 0.15, 1.33, z + 1.5); h.g.add(nm);
     // kursi
-    add(x, 0.45, z - 0.05, 0.62, 0.08, 0.58, 0x2b2f36); add(x, 0.82, z - 0.36, 0.62, 0.62, 0.06, 0x2b2f36);
+    kursiKantor(h.g, x, z - 0.03, 0, putri ? 0x9a4a68 : 0x34506e);
     h.desks[t] = { x: origin.x + x, z: origin.z + z };
   });
-  add(0, 2.2, -D / 2 + 0.3, 6, 1.5, 0.1, 0xffffff);
+  add(0, 2.2, -D / 2 + 0.22, 6.2, 1.6, 0.08, 0x9aa1a8); add(0, 2.2, -D / 2 + 0.28, 6, 1.45, 0.05, 0xffffff);
+  [-1, 1].forEach((k) => bingkai(h.g, k * (W / 2 - 3.6), 2.25, -D / 2 + 0.22, 2.6, 1.0, 0, kaligrafi(k < 0 ? 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ' : 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ')));
+  tanaman(h.g, W / 2 - 0.9, -D / 2 + 0.9); tanaman(h.g, -W / 2 + 0.9, D / 2 - 1, 1.1);
   add(W / 2 - 1, 0.6, D / 2 - 3, 0.6, 1.2, 0.6, 0x58b8e8); add(-W / 2 + 1.2, 0.4, D / 2 - 3.5, 1.2, 0.8, 3, putri ? 0xb04a6e : 0x3b5e9e, true);   // dispenser & sofa
   const s = label(putri ? 'Ruang Ustadzah' : 'Ruang Ustadz', 0, 0, 0, 0.9); scene.remove(s); s.position.set(0, 3.7, -D / 2 + 0.4); h.g.add(s);
   const s2 = label('Jadwal Piket Guru', 0, 0, 0, 0.45); scene.remove(s2); s2.position.set(0, 2.3, -D / 2 + 0.45); h.g.add(s2);

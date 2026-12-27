@@ -4,20 +4,26 @@
 // =====================================================================
 const MSJ = new THREE.Vector3(-320, 0, 120);
 const ms = new THREE.Group(); ms.position.copy(MSJ); scene.add(ms);
-const mbox = (x, y, z, w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; ms.add(m); return m; };
+const mbox = (x, y, z, w, h, d, c) => perabot(ms, x, y, z, w, h, d, c);
 {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d');
-  x.fillStyle = '#2f7d4f'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#3a9460'; x.fillRect(0, 0, 64, 40); x.fillStyle = '#e8d38a'; x.fillRect(0, 60, 64, 4);
-  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(14, 13); tx.colorSpace = THREE.SRGBColorSpace;
+  halamanRuang(MSJ, 24, false);
+  // karpet shaf bermotif lengkung mihrab
+  const tx = canvasTex(256, (x, S) => {
+    x.fillStyle = '#23724a'; x.fillRect(0, 0, S, S); const g = x.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#2f8a5c'); g.addColorStop(1, '#2a7d52'); x.fillStyle = g; x.fillRect(0, 0, S, S * 0.88);
+    [0, 1].forEach((i) => { const cx = S * (0.25 + i * 0.5), w = S * 0.19, t = S * 0.1, b = S * 0.84; [[1, '#d9bf6a'], [0.86, '#1f6b45'], [0.74, '#37986a']].forEach(([k, c]) => { x.fillStyle = c; x.beginPath(); x.moveTo(cx - w * k, b - (1 - k) * 20); x.lineTo(cx - w * k, S * 0.42); x.quadraticCurveTo(cx - w * k, S * 0.22 + (1 - k) * 20, cx, t + (1 - k) * 60); x.quadraticCurveTo(cx + w * k, S * 0.22 + (1 - k) * 20, cx + w * k, S * 0.42); x.lineTo(cx + w * k, b - (1 - k) * 20); x.fill(); }); });
+    x.fillStyle = '#e8cf86'; x.fillRect(0, S * 0.9, S, S * 0.035); x.fillStyle = '#7a2b2b'; x.fillRect(0, S * 0.945, S, S * 0.055);
+  }); tx.repeat.set(14, 13);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(28, 24), new THREE.MeshLambertMaterial({ map: tx })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01; fl.receiveShadow = true; ms.add(fl);
   const W = 0xf6ecd6;
   mbox(0, 2.5, -12, 28.3, 5, 0.3, W); mbox(-14, 2.5, 0, 0.3, 5, 24, W); mbox(14, 2.5, 0, 0.3, 5, 24, W);
-  for (let i = 0; i < 5; i++) mbox(13.8, 2.6, -9 + i * 4.4, 0.06, 2.2, 2, 0x8fd3f0);
-  mbox(0, 2.2, -11.75, 3.2, 4.4, 0.3, 0xd8c08a); mbox(0, 2.0, -11.6, 2.2, 3.6, 0.2, 0x2f6b4a);        // mihrab
-  mbox(3.2, 0.9, -10.6, 1.4, 1.8, 1.4, 0x8a5a2b); mbox(3.2, 2.0, -11.0, 1.4, 0.6, 0.6, 0x8a5a2b);     // mimbar
-  for (let i = 0; i < 5; i++) mbox(-13.8, 2.6, -9 + i * 4.4, 0.06, 2.2, 2, 0x8fd3f0);                // jendela
+  const lengkung = (x, y, z, w, h, ry, kaca, bingkaiC) => { [[0.42, 0.34, 0.1, bingkaiC, -0.1], [0.14, 0.12, 0.14, 0xffffff, -0.03], [0, 0, 0.17, kaca, 0]].forEach(([a, b, d, c, dy]) => iput(ms, archGeo(w + a, h + b, d), c, x, y + dy, z, { ry })); };
+  for (let i = 0; i < 5; i++) [-1, 1].forEach((s) => lengkung(s * 13.86, 1.3, -9 + i * 4.4, 1.7, 2.8, -s * Math.PI / 2, 0xa9dcf0, 0x2fa06c));
+  // mihrab lengkung berlapis, mimbar bertangga, dan lafaz Allah (kanan) & Muhammad (kiri)
+  [[3.9, 4.75, 0.14, 0xe2c26b], [3.4, 4.45, 0.2, 0xfbf8ef], [3.0, 4.2, 0.24, 0x2fa06c], [2.5, 3.9, 0.28, 0x17543a]].forEach(([w, h, d, c]) => iput(ms, archGeo(w, h, d), c, 0, 0.02, -11.86)); [-1.75, 1.75].forEach((x) => { icyl(ms, x, 1.35, -11.6, 0.13, 0.15, 2.6, 0xfbf8ef, 14); icyl(ms, x, 2.72, -11.6, 0.2, 0.14, 0.16, 0xe2c26b, 14); icyl(ms, x, 0.1, -11.6, 0.17, 0.2, 0.2, 0xe2c26b, 14); });
+  mbox(3.2, 0.45, -10.6, 1.4, 0.9, 1.4, 0x8a5a2b); mbox(3.2, 0.2, -9.75, 1.2, 0.4, 0.35, 0x9b6b3c); mbox(3.2, 1.35, -10.0, 1.2, 0.9, 0.12, 0x7a4d26); [-0.62, 0.62].forEach((d) => { mbox(3.2 + d, 1.3, -10.6, 0.1, 0.8, 1.3, 0x7a4d26); mbox(3.2 + d, 1.75, -11.2, 0.1, 1.7, 0.1, 0x7a4d26); }); mbox(3.2, 2.62, -11.0, 1.5, 0.12, 0.8, 0x8a5a2b); iput(ms, new THREE.LatheGeometry([[0.4, 0], [0.42, 0.12], [0.3, 0.32], [0.08, 0.5], [0.001, 0.58]].map(([a, b]) => new THREE.Vector2(a, b)), 20), 0x2fa06c, 3.2, 2.68, -11.0);
+  [[6.6, 'اللّٰه'], [-4.6, 'مُحَمَّد']].forEach(([x, t]) => { icyl(ms, x, 3.45, -11.82, 1.0, 1.0, 0.1, 0xe2c26b, 40, { rx: Math.PI / 2 }); const m = bingkai(ms, x, 3.45, -11.8, 0.1, 0.1, 0, () => {}, 0xe2c26b), cv = document.createElement('canvas'); cv.width = cv.height = 256; const q = cv.getContext('2d'); q.fillStyle = '#123f2f'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#f3d27a'; q.direction = 'rtl'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '700 112px "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif'; q.fillText(t, 128, 130); const tx2 = new THREE.CanvasTexture(cv); tx2.colorSpace = THREE.SRGBColorSpace; m.geometry = new THREE.CircleGeometry(0.88, 40); m.material = new THREE.MeshLambertMaterial({ map: tx2 }); m.position.z = -11.755; });
   // tabir (pembatas) antara shaf putra dan shaf putri
-  for (let i = 0; i < 13; i++) { mbox(-12 + i * 2, 0.95, 2.2, 1.8, 1.9, 0.12, 0x9b6b3c); mbox(-12 + i * 2, 1.0, 2.15, 1.4, 1.4, 0.05, 0xd8c08a); }
+  for (let i = 0; i < 13; i++) { mbox(-12 + i * 2, 0.95, 2.2, 1.9, 1.9, 0.1, 0x9b6b3c); [-1, 1].forEach((s) => { iput(ms, archGeo(1.5, 1.6, 0.03), 0xe6cfa0, -12 + i * 2, 0.14, 2.2 + s * 0.05 - (s < 0 ? 0.03 : 0)); iput(ms, archGeo(1.1, 1.3, 0.05), 0x2f8a5c, -12 + i * 2, 0.24, 2.2 + s * 0.05 - (s < 0 ? 0.05 : 0)); }); }
 
   const s1 = label('Shaf Putra', 0, 0, 0, 0.6); scene.remove(s1); s1.position.set(-10.5, 0.6, -5.7); ms.add(s1);
   const s2 = label('Shaf Putri (di balik tabir)', 0, 0, 0, 0.6); scene.remove(s2); s2.position.set(-9.5, 0.6, 9.2); ms.add(s2);

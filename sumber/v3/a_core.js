@@ -1,6 +1,7 @@
 import DATA from '../sched.json';
 import TEACH from '../teachers.json';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // ---------- sekolah yang dimainkan: SMAIT IQRA' (warga sekolah) atau Sekolah Umum (demo terbuka) ----------
 const SCHOOL_ID = (() => {

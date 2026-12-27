@@ -59,14 +59,18 @@ const RUMAH = new THREE.Vector3(520, 0, 120);
 const rm = makeHall(RUMAH, 16, 12, 0xf6ead2, '#e9dcc2', '#ded0b2');
 {
   const { add } = rm;
-  add(0, 0.75, 0, 4.4, 0.1, 2, 0xb98652, true); add(0, 0.37, 0, 0.3, 0.74, 1.2, 0x6d6f73);                                   // meja makan
-  [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]].forEach(([x, z]) => { add(x, 0.45, z, 0.6, 0.08, 0.6, 0x8a5a2b); add(x, 0.8, z + Math.sign(z) * 0.3, 0.6, 0.6, 0.06, 0x8a5a2b); });
-  [[-1.3, -0.5], [1.3, -0.5], [-1.3, 0.5], [0, 0], [1.3, 0.5]].forEach(([x, z], i) => add(x, 0.84, z, 0.55, 0.06, 0.4, [0xfff4d6, 0xd4883a, 0xfff4d6, 0x58ad4e, 0xfff4d6][i]));
-  add(-6.2, 0.5, -5, 3, 1, 1.2, 0xdde8f3, true); add(-6.2, 1.9, -5.5, 3, 1.5, 0.3, 0xbfc5cc);                                   // dapur
+  add(0, 0.75, 0, 4.4, 0.1, 2, 0xb98652, true); ibox(rm.g, 0, 0.805, 0, 1.0, 0.015, 2.04, 0xf2ead8, { tajam: true }); [-1.8, 1.8].forEach((x) => [-0.75, 0.75].forEach((z) => add(x, 0.36, z, 0.14, 0.72, 0.14, 0x8a5a2b)));                                   // meja makan
+  [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]].forEach(([x, z]) => kursiKayu(rm.g, x, z, z < 0 ? 0 : Math.PI, 0xa8743f, 0x7a4d26));
+  [[-1.3, -0.5], [1.3, -0.5], [-1.3, 0.5], [0, 0], [1.3, 0.5]].forEach(([x, z], i) => { icyl(rm.g, x, 0.83, z, 0.24, 0.15, 0.05, 0xffffff, 22); iput(rm.g, pSph(0.17, true), [0xfff6e0, 0xc9772f, 0xfff6e0, 0x4f9a45, 0xfff6e0][i], x, 0.86, z, { sy: 0.38 }); });
+  // dapur: lemari bawah, meja marmer, bak cuci, kompor, lemari gantung, kulkas
+  add(-6.2, 0.46, -5.2, 3, 0.92, 1.1, 0x6f9fb8, true); ibox(rm.g, -6.2, 0.96, -5.2, 3.1, 0.08, 1.16, 0xf4f1ea); [-7.2, -6.2, -5.2].forEach((x) => { ibox(rm.g, x, 0.48, -4.63, 0.86, 0.72, 0.04, 0x86b4cb); ibox(rm.g, x + 0.3, 0.6, -4.59, 0.04, 0.18, 0.04, 0xe7e2d6); });
+  ibox(rm.g, -7.0, 0.995, -5.2, 0.8, 0.03, 0.6, 0xb9c4cc); icyl(rm.g, -7.0, 1.18, -5.55, 0.025, 0.025, 0.36, 0xc9d0d6, 8); ibox(rm.g, -5.5, 1.03, -5.2, 0.95, 0.08, 0.62, 0x2b2d31); [-5.72, -5.28].forEach((x) => icyl(rm.g, x, 1.09, -5.2, 0.14, 0.14, 0.03, 0x55595f, 16)); icyl(rm.g, -5.28, 1.2, -5.2, 0.17, 0.15, 0.2, 0xd9443a, 18);
+  ibox(rm.g, -6.2, 2.25, -5.6, 3, 0.8, 0.5, 0x86b4cb); [-6.95, -5.45].forEach((x) => ibox(rm.g, x, 2.25, -5.34, 1.4, 0.7, 0.03, 0x9cc4d8)); ibox(rm.g, -4.1, 1.05, -5.3, 0.9, 2.1, 0.9, 0xe9eef1); ibox(rm.g, -4.1, 1.35, -4.84, 0.86, 0.03, 0.02, 0x9aa1a8); ibox(rm.g, -3.78, 1.1, -4.81, 0.05, 0.4, 0.05, 0x9aa1a8);
   add(5.8, 0.45, -4.6, 3.4, 0.9, 1.4, 0x3b7dd8, true);                                                                      // sofa
-  add(0, 2.2, -5.85, 2.2, 1.3, 0.08, 0x8a5a2b); add(0, 2.2, -5.8, 1.9, 1.05, 0.05, 0x8fd3f0);                               // foto keluarga
-  add(4, 2.4, -5.85, 1.2, 0.5, 0.06, 0x2f6b4a);                                                                               // kaligrafi
-  const s = label('Ruang Makan', 0, 0, 0, 0.7); scene.remove(s); s.position.set(-4, 3.6, -5.7); rm.g.add(s);
+  ibox(rm.g, 5.8, 0.03, -2.9, 3.6, 0.04, 2.0, 0xc9573c); ibox(rm.g, 5.8, 0.05, -2.9, 3.1, 0.02, 1.5, 0xf0dcb0); meja4(rm.g, 5.8, -2.9, 1.6, 0.8, 0.42, 0x9b6b3c, 0x6b4a2b, false); tanaman(rm.g, 7.3, -2.6, 1.1);
+  bingkai(rm.g, 0.4, 2.15, -5.78, 2.0, 1.2, 0, (x, W, H) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#9fd6f2'); g.addColorStop(0.62, '#e8f6ff'); g.addColorStop(0.62, '#7cc46a'); g.addColorStop(1, '#4f9a45'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = '#5a86a8'; x.beginPath(); x.moveTo(0, H * 0.64); x.lineTo(W * 0.3, H * 0.28); x.lineTo(W * 0.52, H * 0.6); x.lineTo(W * 0.72, H * 0.36); x.lineTo(W, H * 0.64); x.fill(); x.fillStyle = '#ffd76a'; x.beginPath(); x.arc(W * 0.82, H * 0.2, H * 0.09, 0, 7); x.fill(); });
+  bingkai(rm.g, 5.8, 2.25, -5.78, 2.6, 0.9, 0, kaligrafi('بَيْتِي جَنَّتِي'));
+  const s = label('Ruang Makan', 0, 0, 0, 0.7); scene.remove(s); s.position.set(-4, 3.7, -5.7); rm.g.add(s);
 }
 let ayah = null, ibu = null, ibuLuar = null;
 function setupFamily() {
