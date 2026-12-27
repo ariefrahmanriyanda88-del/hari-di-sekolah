@@ -7,10 +7,10 @@ plane(-200, 72, 200, 75, 0xa9a9a9, 0.035);                       // trotoar sebe
 const HOME = { x: -30, z: 84 };
 function house(x, z, wall, roof, name, w = 10, d = 8) {
   const b = building(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 3.6, wall, roof);
-  const r = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 + 0.6, 3, 4), mat(roof)); r.rotation.y = Math.PI / 4; r.scale.set(w / Math.hypot(w, d) * 1.42, 1, d / Math.hypot(w, d) * 1.42); r.position.set(x, 5.4, z); r.castShadow = true; scene.add(r);
   door(x, z - d / 2 - 0.05, 'N', 0x7a4f2b); windowBand(b, 'N');
   plane(x - w / 2 - 1, z - d / 2 - 3, x + w / 2 + 1, z - d / 2, 0x8fcf7a, 0.04);   // halaman
-  for (let i = 0; i <= w + 2; i += 1.2) box(x - w / 2 - 1 + i, 0.45, z - d / 2 - 3, 0.12, 0.9, 0.12, 0xffffff, false);
+  for (let i = 0; i <= w + 2; i += 1.2) sbox(x - w / 2 - 1 + i, 0.4, z - d / 2 - 3, 0.16, 0.8, 0.1, 0xffffff);
+  [-w / 2 + 1, w / 2 - 1].forEach((dx) => { SB.bushes.push([x + dx, 0.35, z - d / 2 - 0.9, 0.45]); SB.flowers.push([x + dx, 0.7, z - d / 2 - 0.9, 0.28]); });
   if (name) label(name, x, 7.6, z, 1.0);
   return b;
 }
@@ -20,8 +20,9 @@ const myHouse = house(HOME.x, HOME.z, 0xfff1d6, 0x2f8a5c, '');
 const homeLabel = label('Rumah', HOME.x, 7.6, HOME.z, 1.1, true);
 {
   const w = building(76, 78, 84, 86, 3.2, 0xffe3a3, 0xe0623e); door(80, 77.95, 'N'); label('Warung', 80, 6, 82, 1.0);
-  for (let x = -90; x < 95; x += 16) { box(x, 2.5, 74, 0.18, 5, 0.18, 0x555b63); const l = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1b8 })); l.position.set(x, 5.1, 74); scene.add(l); }
-  [[-54, 92], [-22, 94], [2, 93], [44, 98], [72, 94], [-80, 86], [92, 88]].forEach(([x, z]) => tree(x, z));
+  for (let x = -90; x < 95; x += 16) { scyl(x, 2.4, 74, 0.07, 0.11, 4.8, 0x2f5a4a, 10); scyl(x, 0.25, 74, 0.2, 0.26, 0.5, 0x2f5a4a, 10); scyl(x, 4.78, 74, 0.34, 0.12, 0.14, 0x2f5a4a, 12); const l = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1b8 })); l.position.set(x, 5.1, 74); scene.add(l); }
+  [[-54, 92], [-22, 94], [2, 93], [44, 98], [72, 94], [-80, 86], [92, 88]].forEach(([x, z], i) => tree(x, z, true, i % 2 === 0));
+  for (let x = -96; x < 100; x += 24) if (Math.abs(x - 13) > 30 && Math.abs(x - HOME.x) > 7) tree(x, 78, true, true);
   doorOut('rumah', HOME.x, HOME.z - 6, 1.8);
   places.push({ n: 'Rumah', x: HOME.x, z: HOME.z - 6, r: 7 }, { n: 'Jalan raya', x: 0, z: 66, r: 8 }, { n: 'Warung', x: 80, z: 76, r: 6 });
 }
@@ -29,25 +30,17 @@ const homeLabel = label('Rumah', HOME.x, 7.6, HOME.z, 1.1, true);
 const PARKIR = { x1: -40, z1: 44, x2: -12, z2: 54 };
 plane(PARKIR.x1, PARKIR.z1, PARKIR.x2, PARKIR.z2, 0x9a9da1, 0.045);
 label('Parkir Motor', (PARKIR.x1 + PARKIR.x2) / 2, 3.2, 49, 1.1);
-function makeMotor(color = 0x2f4f8f) {
-  const g = new THREE.Group();
-  const b = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  [[0, 0.38, 0.85], [0, 0.38, -0.85]].forEach(([x, y, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.18, 16), mat(0x1a1a1a)); w.rotation.z = Math.PI / 2; w.position.set(x, y, z); g.add(w); });
-  b(0.42, 0.45, 1.5, color, 0, 0.75, 0); b(0.4, 0.14, 0.75, 0x222222, 0, 1.05, -0.25); b(0.9, 0.08, 0.08, 0x333333, 0, 1.25, 0.75); b(0.12, 0.5, 0.12, 0x555555, 0, 1.0, 0.75);
-  b(0.28, 0.2, 0.12, 0xfff1b8, 0, 1.0, 0.92);
-  return g;
-}
 for (let i = 0; i < 9; i++) { const m = makeMotor([0x2f4f8f, 0x222222, 0xc0392b, 0x444444, 0x2f8a5c][i % 5]); m.position.set(-37 + i * 3, 0, 52); m.rotation.y = Math.PI; scene.add(m); }
 const PARK_SLOT = { x: -37 + 9 * 3, z: 51 };
 // ---------- motor & helm pemain ----------
 let riding = false, myMotor = null, helmet = null;
 function startRiding() {
-  myMotor = makeMotor(meP() ? 0xd9577a : 0x3b7dd8); myMotor.position.y = -(0.55 - DH); player.add(myMotor);
+  myMotor = makeMotor(meP() ? 0xd9577a : 0x3b7dd8); myMotor.position.y = -(0.4 - DH); player.add(myMotor);
   helmet = new THREE.Mesh(new THREE.SphereGeometry(0.41, 20, 14, 0, Math.PI * 2, 0, Math.PI / 1.85), mat(0xffffff)); helmet.position.set(0, HEAD_Y + 0.03, -0.03); helmet.rotation.x = -0.25; player.add(helmet);
   riding = true; ridePose(true);
 }
 function ridePose(on) {
-  player.position.y = on ? 0.55 - DH : 0;
+  player.position.y = on ? 0.4 - DH : 0;
   player.legL.rotation.x = player.legR.rotation.x = on ? -1.2 : 0;
   player.armL.rotation.x = player.armR.rotation.x = on ? -1.1 : 0;
 }

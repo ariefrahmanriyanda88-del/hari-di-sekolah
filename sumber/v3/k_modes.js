@@ -175,13 +175,6 @@ const RC = new THREE.Vector3(-320, 0, -700);
 const rc = new THREE.Group(); rc.position.copy(RC); scene.add(rc);
 const LANES = [-3.6, 0, 3.6];
 let race = null, raceParts = [];
-function makeCar(color) {
-  const g = new THREE.Group();
-  const b = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  b(1.8, 0.6, 3.2, color, 0, 0.6, 0); b(1.4, 0.55, 1.5, 0x8fd3f0, 0, 1.15, 0.2); b(1.9, 0.12, 0.5, 0x222222, 0, 0.95, 1.65);
-  [[-0.95, -1.05], [0.95, -1.05], [-0.95, 1.05], [0.95, 1.05]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.3, 14), mat(0x1a1a1a)); w.rotation.z = Math.PI / 2; w.position.set(x, 0.38, z); g.add(w); });
-  return g;
-}
 function radd(m) { rc.add(m); raceParts.push(m); return m; }
 function startRace(lesson, bank, done) {
   raceParts.forEach((m) => rc.remove(m)); raceParts = [];

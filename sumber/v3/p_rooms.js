@@ -443,14 +443,6 @@ function updateEsa(dt) {
 // ---------- suasana jalan depan sekolah: ramai saat pagi & pulang ----------
 //  pagi: orang tua mengantar (mobil/motor), anak salim lalu masuk gerbang; murid berjalan kaki berdatangan
 //  sore: murid keluar gerbang, ada yang menunggu jemputan, ada yang berjalan kaki pulang
-function makeCar2(color) {
-  const g = new THREE.Group(), b = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  b(1.9, 0.75, 4.2, color, 0, 0.72, 0); b(1.7, 0.7, 2.3, color, 0, 1.45, -0.2);
-  b(1.72, 0.5, 0.05, 0xa9d6ef, 0, 1.5, 0.96); b(1.72, 0.5, 0.05, 0xa9d6ef, 0, 1.5, -1.36); b(0.05, 0.45, 2.0, 0xa9d6ef, 0.86, 1.5, -0.2); b(0.05, 0.45, 2.0, 0xa9d6ef, -0.86, 1.5, -0.2);
-  b(0.4, 0.18, 0.05, 0xfff1b8, 0.6, 0.85, 2.11); b(0.4, 0.18, 0.05, 0xfff1b8, -0.6, 0.85, 2.11); b(0.4, 0.15, 0.05, 0xd33, 0.6, 0.85, -2.11); b(0.4, 0.15, 0.05, 0xd33, -0.6, 0.85, -2.11);
-  [[0.9, 1.3], [-0.9, 1.3], [0.9, -1.3], [-0.9, -1.3]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.25, 14), mat(0x1a1a1a)); w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); g.add(w); });
-  return g;
-}
 const ADULTS = [{ shirt: 0x5a6b7d, bottom: 0x333333, peci: 0x222222, face: { brow: 1 } }, { putri: true, shirt: 0x7a4a6a, bottom: 0x3a3a3a, hijab: 0x3b5e9e, face: { eye: 2 } },
   { shirt: 0x3f6f4a, bottom: 0x2b2b2b, face: { brow: 1, glasses: 0x333333 } }, { putri: true, shirt: 0x9a6b3a, bottom: 0x4a3a2a, hijab: 0x2f2f2f, face: { mouth: 2 } }];
 const TRF = { veh: [], peds: [], waiting: [], t: 0, k: 0, on: false };
@@ -459,8 +451,8 @@ const TRF = { veh: [], peds: [], waiting: [], t: 0, k: 0, on: false };
 const LANE_E = 63.8, LANE_W = 68.4, BAY_Z = 61.0, KERB = 59.2;
 const BAY = [12, 18.5, 25, 31.5].map((x) => ({ x, v: null }));
 { // marka zona antar-jemput
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 2.1), new THREE.MeshLambertMaterial({ color: 0xd9b84a, transparent: true, opacity: 0.35 }));
-  m.rotation.x = -Math.PI / 2; m.position.set(21.7, 0.03, 61.0); scene.add(m);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 2.1), new THREE.MeshLambertMaterial({ color: 0xd9b84a, transparent: true, opacity: 0.35, depthTest: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(21.7, 0.03, 61.0); m.renderOrder = -900; scene.add(m);
   [[8.7, 61, 0.15, 2.1], [34.7, 61, 0.15, 2.1], [21.7, 62.05, 26, 0.12]].forEach(([x, z, w, d]) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: 0xf2d04a })); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.035, z); scene.add(l); });
   label('Zona Antar-Jemput', 21.7, 2.6, 59.6, 0.55);
 }
@@ -470,7 +462,7 @@ const VLEN = (v) => (v.car ? 4.4 : 2.1);
 function seatParent(v) {
   const p = v.parent; p.rotation.set(0, 0, 0); p.walkT = 0;
   if (v.car) { p.position.set(-0.45, 0.06, 0.2); p.scale.setScalar(0.72); }                 // setir kanan
-  else { p.scale.setScalar(1); p.position.set(0, 0.55 - DH, -0.1); }
+  else { p.scale.setScalar(1); p.position.set(0, 0.4 - DH, -0.1); }
   p.legL.rotation.x = p.legR.rotation.x = -1.2; p.armL.rotation.x = p.armR.rotation.x = -1.1;
   v.g.add(p);
 }
@@ -488,7 +480,7 @@ function spawnVehicle(mode, x) {
   g.position.set(sx, 0, z); g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
   if (mode === 'antar') {
     const c = kid(k); v.kid = c;
-    if (!car) { c.position.set(0, 0.6 - DH, -0.65); c.legL.rotation.x = c.legR.rotation.x = -1.2; g.add(c); }   // dibonceng
+    if (!car) { c.position.set(0, 0.46 - DH, -0.65); c.legL.rotation.x = c.legR.rotation.x = -1.2; g.add(c); }   // dibonceng
     else { c.visible = false; scene.add(c); }
     v.lepas = car || Math.random() < 0.5;                        // orang tua turun melepas anaknya
   }
@@ -624,7 +616,7 @@ function jemputScene(v, dt) {
     if (!w.arrived && moveTo(w, x - 0.6, KERB, 3, dt) < 0.3) { w.arrived = true; w.rotation.y = Math.PI; playAnim(w, 'salim', 1.3); playAnim(v.parent, 'beritangan', 1.3); bubble(w, pick(["Assalamu'alaikum, Ayah!", 'Ibu! Lama menunggu.', 'Alhamdulillah, dijemput.']), 1600); setTimeout(() => bubble(v.parent, pick(["Wa'alaikumussalam. Bagaimana sekolahnya hari ini?", 'Ayo pulang, Nak.']), 1800), 900); v.t = 0; }
     if (w.arrived && v.t > 2.2) {
       trfRemove(w);
-      if (!v.car) { w.position.set(0, 0.6 - DH, -0.65); w.rotation.set(0, 0, 0); w.legL.rotation.x = w.legR.rotation.x = -1.2; g.add(w); }
+      if (!v.car) { w.position.set(0, 0.46 - DH, -0.65); w.rotation.set(0, 0, 0); w.legL.rotation.x = w.legR.rotation.x = -1.2; g.add(w); }
       v.picked = true; v.t = 0.6;
     }
   }

@@ -37,7 +37,6 @@ const YYS_OUT = { x1: 6, z1: 79, x2: 40, z2: 96 };
   door(cx - 1, z1 - 0.12, 'N', 0x6b4a2b); door(cx + 1, z1 - 0.12, 'N', 0x6b4a2b);
   box(cx, 3.1, z1 - 1.6, 6, 0.25, 3.2, 0x2f6b4a);                                   // kanopi
   [-2.8, 2.8].forEach((dx) => box(cx + dx, 1.5, z1 - 3, 0.25, 3, 0.25, 0xe5dccb));
-  box(cx, 6.3, z1 - 0.1, 15, 1.2, 0.2, 0x2f6b4a, false);                            // papan nama
   label(`🏢 Gedung ${YYS_NAMA}`, cx, 9.6, z1 + 2, 1.25);
   box(x1 + 1.5, 4, z1 - 3, 0.12, 8, 0.12, 0xdddddd); box(x1 + 2.3, 7.4, z1 - 3, 1.5, 0.9, 0.04, 0xd32f2f, false); box(x1 + 2.3, 6.5, z1 - 3, 1.5, 0.9, 0.04, 0xffffff, false);   // tiang bendera
   [[x2 - 1.5, z1 - 2.2], [x1 + 4.5, z1 - 2.2]].forEach(([x, z]) => tree(x, z));

@@ -9,10 +9,11 @@ const HT = 0.36, HB = 0.375;                                           // seteng
 // ---- penggabungan bagian menjadi satu mesh berwarna-verteks (hemat gambar), dengan versi dekat & jauh ----
 const PMAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 const BAKE = new Map();
+let LOWQ = false;                                                       // sedang membuat versi jauh (segmen dikurangi)
 function bakeGeo(key, build, hi) {
   key += hi ? '|H' : '|L';
   let geo = BAKE.get(key); if (geo) return geo;
-  const tmpG = new THREE.Group(); build(tmpG, hi); tmpG.updateMatrixWorld(true);
+  const tmpG = new THREE.Group(); LOWQ = !hi; build(tmpG, hi); LOWQ = false; tmpG.updateMatrixWorld(true);
   const P = [], N = [], C = [], I = [];
   tmpG.traverse((m) => {
     if (!m.isMesh) return;
@@ -71,6 +72,7 @@ function pLimb(r0, r1, L, hi) {
 }
 // kotak bersudut bulat
 function pRound(w, h, d, e = 0.4, U = 20, V = 12) {
+  if (LOWQ) { U = 8; V = 4; }
   const s = (x) => Math.sign(x) * Math.pow(Math.abs(x), e);
   return pGrid(U, V, (u, v) => { const a = u * Math.PI * 2, t = Math.max(0.001, Math.min(Math.PI - 0.001, v * Math.PI)); return [w / 2 * s(Math.sin(t)) * s(Math.sin(a)), h / 2 * s(Math.cos(t)), d / 2 * s(Math.sin(t)) * s(Math.cos(a))]; });
 }
