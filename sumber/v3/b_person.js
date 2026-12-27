@@ -168,11 +168,30 @@ function addFist(t, skin, y, s, hi) {                                           
   [-0.036, -0.012, 0.012, 0.036].forEach((x) => { pmesh(t, pLimb(0.0145, 0.014, 0.034, true), skin, x, y - 0.052, 0.036, 1, 1, 1, 0.25); pmesh(t, pLimb(0.014, 0.0135, 0.03, true), skin, x, y - 0.092, 0.03, 1, 1, 1, 1.35); });
   pmesh(t, pLimb(0.016, 0.014, 0.045, true), skin, s * -0.04, y - 0.045, -0.03, 1, 1, 1, 0.5, s * -0.35);
 }
-function addHand(t, skin, y, s, hi) {                                                       // telapak + lima jari
-  if (!hi) { pmesh(t, pSph(0.055, false), skin, 0, y - 0.055, 0, 0.62, 1.35, 1); return; }
-  pmesh(t, pRound(0.055, 0.105, 0.1, 0.7, 12, 8), skin, 0, y - 0.045, 0);
-  [-0.034, -0.012, 0.011, 0.033].forEach((z, i) => pmesh(t, pLimb(0.0145, 0.0125, [0.038, 0.05, 0.052, 0.044][i], true), skin, s * -0.004, y - 0.088, z, 1, 1, 1, z * -2.2, s * -0.12));
-  pmesh(t, pLimb(0.017, 0.014, 0.042, true), skin, s * -0.012, y - 0.035, 0.044, 1, 1, 1, -0.75, s * -0.3);
+function addHand(t, skin, y, s, hi) {                                                       // telapak + lima jari yang terpisah (terlihat juga dari jauh)
+  const J = [[-0.041, 0.05, 0.0135], [-0.0145, 0.062, 0.015], [0.0125, 0.066, 0.0152], [0.039, 0.058, 0.015]];
+  if (!hi) {
+    pmesh(t, new THREE.BoxGeometry(0.042, 0.085, 0.1), skin, 0, y - 0.045, 0);
+    J.forEach(([z, L, r]) => pmesh(t, new THREE.BoxGeometry(r * 1.9, L + 0.02, r * 1.6), skin, s * -0.004, y - 0.085 - L / 2, z * 1.12, 1, 1, 1, z * -2.6));
+    pmesh(t, new THREE.BoxGeometry(0.03, 0.065, 0.026), skin, s * -0.012, y - 0.055, 0.066, 1, 1, 1, -0.8); return;
+  }
+  pmesh(t, pRound(0.054, 0.1, 0.112, 0.6, 14, 8), skin, 0, y - 0.045, 0);
+  J.forEach(([z, L, r]) => pmesh(t, pLimb(r, r * 0.86, L, true), skin, s * -0.003, y - 0.086, z, 1, 1, 1, z * -2.6, s * -0.1));
+  pmesh(t, pLimb(0.0185, 0.0148, 0.05, true), skin, s * -0.012, y - 0.034, 0.05, 1, 1, 1, -0.85, s * -0.25);
+}
+// kaki tanpa sepatu: putra bertelanjang kaki (lima jari), putri memakai kaus kaki. s = sisi kaki, jempol di sisi dalam
+function addFoot(t, c, s, hi, kaus) {
+  if (kaus) {
+    pmesh(t, hi ? pRound(0.118, 0.1, 0.262, 0.62, 16, 8) : new THREE.BoxGeometry(0.105, 0.08, 0.24), c, 0, -0.41, 0.045);
+    pmesh(t, new THREE.CylinderGeometry(0.05, 0.052, 0.07, hi ? 12 : 6), c, 0, -0.35, -0.02); return;
+  }
+  pmesh(t, new THREE.CylinderGeometry(0.043, 0.05, 0.08, hi ? 12 : 6), c, 0, -0.375, -0.02);
+  pmesh(t, hi ? pRound(0.1, 0.082, 0.2, 0.6, 16, 8) : new THREE.BoxGeometry(0.088, 0.062, 0.18), c, 0, -0.42, 0.018);
+  pmesh(t, hi ? pRound(0.122, 0.056, 0.115, 0.6, 14, 8) : new THREE.BoxGeometry(0.114, 0.044, 0.09), c, s * 0.003, -0.432, 0.088);
+  [[-0.047, 0.158, 0.021], [-0.0185, 0.163, 0.0148], [0.0065, 0.156, 0.0138], [0.029, 0.145, 0.0128], [0.05, 0.131, 0.0118]].forEach(([x, z, r]) => {
+    if (!hi) return pmesh(t, new THREE.BoxGeometry(r * 1.55, r * 1.7, 0.055), c, s * x, -0.44, z - 0.004);
+    pmesh(t, pSph(r, true, 10, 8), c, s * x, -0.458 + r, z, 1, 0.95, 1.6); pmesh(t, pSph(r * 0.62, true, 8, 6), mixc(c, 0xffe9e0, 0.55), s * x, -0.458 + r * 1.62, z + r * 0.75, 1, 0.45, 1);   // jari + kuku
+  });
 }
 function makePerson(o = {}) {
   const g = new THREE.Group(); g.model = o; g.rotation.order = 'YXZ'; g.lod = []; g.near = false;
@@ -244,17 +263,19 @@ function makePerson(o = {}) {
   };
   g.legL = mkLeg(1); g.legR = mkLeg(-1);
   // betis + alas kaki; g.lepasSepatu(true) dipakai saat sholat di masjid
-  g.lepasSepatu = (lepas) => {
-    if (g.tanpaSepatu === lepas) return; g.tanpaSepatu = lepas;
-    const key = `betis|${putri ? 1 : 0}|${bottom}|${lepas ? 'kaki' + (putri ? 'kaus' : skin) : shoe}`, w = lepas ? (putri ? 0xf2ece4 : skin) : shoe;
-    const build = (t, hi) => {
-      if (!putri) { pmesh(t, pLimb(0.09, 0.075, 0.3, hi), bottom); pmesh(t, new THREE.CylinderGeometry(0.08, 0.086, 0.06, hi ? 14 : 7), bottom, 0, -0.35, 0); }
-      else pmesh(t, new THREE.CylinderGeometry(0.045, 0.045, 0.2, 8), 0xf2ece4, 0, -0.33, 0);
-      const k = lepas ? 0.82 : 1;
-      pmesh(t, hi ? pRound(0.135, 0.115, 0.27, 0.62, 16, 8) : pSph(0.1, false), w, 0, lepas ? -0.41 : -0.395, 0.045, (hi ? 1 : 0.68) * k, (hi ? 1 : 0.6) * k, (hi ? 1 : 1.35) * 0.95);
-      if (!lepas) pmesh(t, hi ? pRound(0.145, 0.035, 0.285, 0.5, 16, 6) : new THREE.BoxGeometry(0.135, 0.03, 0.27), 0xf6f6f2, 0, -0.442, 0.045);    // sol putih
-    };
-    [g.legL, g.legR].forEach((l) => { l.kaki.lodKey = key; l.kaki.lodBuild = build; l.kaki.geometry = bakeGeo(key, build, g.near); });
+  g.lepasSepatu = (lepas, polos) => {                               // polos: kaus kaki pun dilepas (saat berwudhu)
+    const st = lepas ? (putri && !polos ? 'kaus' : 'polos') : 'sepatu'; if (g.alas === st) return; g.alas = st; g.tanpaSepatu = !!lepas;
+    [[g.legL, 1], [g.legR, -1]].forEach(([l, s]) => {
+      const build = (t, hi) => {
+        if (!putri) { pmesh(t, pLimb(0.09, 0.075, 0.3, hi), bottom); pmesh(t, new THREE.CylinderGeometry(0.08, 0.086, 0.06, hi ? 14 : 7), bottom, 0, lepas ? -0.325 : -0.35, 0); }
+        else pmesh(t, new THREE.CylinderGeometry(0.045, 0.045, 0.2, 8), st === 'polos' ? skin : 0xf2ece4, 0, -0.33, 0);
+        if (lepas) return addFoot(t, st === 'kaus' ? 0xf2ece4 : skin, s, hi, st === 'kaus');
+        pmesh(t, hi ? pRound(0.135, 0.115, 0.27, 0.62, 16, 8) : pSph(0.1, false), shoe, 0, -0.395, 0.045, hi ? 1 : 0.68, hi ? 1 : 0.6, (hi ? 1 : 1.35) * 0.95);
+        pmesh(t, hi ? pRound(0.145, 0.035, 0.285, 0.5, 16, 6) : new THREE.BoxGeometry(0.135, 0.03, 0.27), 0xf6f6f2, 0, -0.442, 0.045);    // sol putih
+      };
+      const key = `betis|${putri ? 1 : 0}|${bottom}|${st}|${lepas ? skin + '|' + s : shoe}`;
+      l.kaki.lodKey = key; l.kaki.lodBuild = build; l.kaki.geometry = bakeGeo(key, build, g.near);
+    });
   };
   g.lepasSepatu(false);
   if (putri) {      // rok panjang: bentuk berdiri, duduk di kursi, dan bersimpuh (sujud memakai bentuk duduk yang diputar)

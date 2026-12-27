@@ -37,6 +37,7 @@ function prepCourt(V, B) { V.cx = (V.ax + V.bx) / 2; B.cx = (B.ax + B.bx) / 2; B
 VOLI = COURTS.PA.voli; BASK = COURTS.PA.bask;
 const sportBall = (c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), mat(c)); m.castShadow = true; scene.add(m); return m; };
 const vBall = sportBall(0xfff2a0), bBall = sportBall(0xe8762c);
+const mainAktif = () => ['istirahat1', 'santai', 'pulang', 'guru'].includes(phase) && zone === 'luar';   // kapan lapangan dipakai
 let voli = null, basket = null, playingSport = null;
 function sportPerson(putri, color, i, name) {
   const m = putri ? { putri: true, shirt: color, bottom: 0x3a3a3a, hijab: 0xffffff, skin: SKINS[i % 4] } : { shirt: color, bottom: 0x1a1a1a, tie: false, skin: SKINS[i % 4] };
@@ -205,6 +206,7 @@ function startMatch(kind, place, buttons, help) {
 }
 function updateMatch(dt) {
   const el = $('score');
+  document.body.classList.toggle('tanding', !!match);
   if (!match) { if (el.classList.contains('show')) el.classList.remove('show'); return; }
   if (!paused) match.t -= dt;
   const sc = scoreOf(match.kind), m = Math.max(0, Math.ceil(match.t)), tim = match.kind === 'bola' ? ['Biru', 'Merah'] : match.kind === 'voli' ? ['Hijau', 'Merah'] : ['Biru', 'Oranye'];
@@ -229,12 +231,83 @@ function checkSportZones() {
   const area = inside(FIELD, 0.5) ? 'bola' : inside(VOLI, 0.5) ? 'voli' : inside(BASK, 0.5) ? 'basket' : null;
   if (area === sportAsked) return;
   sportAsked = area; if (!area) return;
-  if (!['istirahat1', 'santai', 'pulang'].includes(phase)) return toast('Lapangan bisa dipakai bertanding saat istirahat / waktu santai');
+  if (!mainAktif()) return toast('Lapangan bisa dipakai bertanding saat istirahat / waktu santai');
   if (area === 'bola') joinBall(); else joinSport(area);
 }
 function updateSports(dt) {
   if (!voli) return;
-  const active = ['istirahat1', 'santai', 'pulang'].includes(phase) && zone === 'luar';
+  const active = mainAktif();
   if (!active && playingSport) leaveSport();
   updateVoli(dt, active); updateBasket(dt, active);
+}
+
+// =====================================================================
+//  SUASANA ISTIRAHAT: murid di luar kelas mengobrol, menonton, lempar bola, kejar-kejaran, dan berjalan-jalan
+// =====================================================================
+const RB = { on: false, q: [], ps: [], chat: [], toss: [], run: [], t: 2 };
+const OBROLAN = [['Tadi soalnya susah, ya?', 'Iya, tapi alhamdulillah selesai.'], ['Nanti main voli, yuk!', 'Ayo! Aku ikut timmu.'], ['Hafalanmu sudah sampai mana?', 'Alhamdulillah, sudah masuk Juz 29.'], ['Sudah makan?', 'Alhamdulillah sudah.'], ['Pinjam catatan Bahasa Arab, boleh?', 'Boleh, nanti aku ambilkan.'], ['Siapa yang menang tadi?', 'Tim biru, dua kosong!'], ['Nanti Zuhur bareng, ya?', 'Siap, ketemu di tempat wudhu.'], ['Bel masih lama?', 'Masih beberapa menit lagi.']];
+const SORAK = ['Ayo, semangat!', 'Oper! Oper!', 'MasyaAllah, hampir masuk!', 'Bagus!', 'Kejar bolanya!'];
+function rbOrang(putri, i, x, z, rot, o = {}) {
+  for (const [a, b] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.4], [0, -1.4], [2.4, 1], [-2.4, -1]]) if (!blocked(x + a, z + b)) { x += a; z += b; break; }
+  const g = makePerson({ ...studentModel(putri, i), bag: null }); g.position.set(x, 0, z); g.rotation.y = g.homeRot = rot;
+  Object.assign(g, { kind: 'siswa', putri, name: (putri ? NAMES_PI : NAMES_PA)[(i * 3 + 1) % 8], fixed: true, greetDay: 0, walkT: 0 }, o);
+  scene.add(g); npcs.push(g); RB.ps.push(g); return g;
+}
+function rbMulai() {
+  RB.on = true; RB.t = 1.5;
+  [false, true].forEach((pi) => {
+    const s = pi ? 1 : -1, k = pi ? 40 : 0, me = pi === meP();              // s: sisi barat (putra) / timur (putri)
+    // berpasangan mengobrol
+    [[49, 4], [44, -23], [58, -31], [20, 14], [56, 13.5], [31, -35]].forEach(([x, z], i) => RB.q.push(() => { const a = rbOrang(pi, k + i * 2, s * x, z, 0), b = rbOrang(pi, k + i * 2 + 1, a.position.x + 1.15, a.position.z, 0); faceTo(a, b); faceTo(b, a); a.homeRot = a.rotation.y; b.homeRot = b.rotation.y; RB.chat.push({ a, b, t: 1 + i * 1.7 }); }));
+    // penonton di tepi lapangan bola dan voli
+    [19, 16.8, 9].forEach((x, i) => RB.q.push(() => { rbOrang(pi, k + 14 + i, s * x, -38.3, Math.PI, { nonton: true }); }));
+    [-53, -54.6].forEach((z, i) => RB.q.push(() => { rbOrang(pi, k + 18 + i, s * 63.6, z, s * Math.PI / 2, { nonton: true }); }));
+    // lapangan di sayap seberang tetap hidup: lempar-tangkap bola
+    if (!me) { const C = COURTS[pi ? 'PI' : 'PA']; [[C.voli.cx, C.voli.net + 5, 0xfff2a0], [C.bask.cx, (C.bask.az + C.bask.bz) / 2, 0xe8762c]].forEach(([cx, cz, c], j) => RB.q.push(() => { const ps = [0, 1, 2, 3].map((i) => { const a = i * Math.PI / 2 + 0.5; return rbOrang(pi, k + 22 + j * 4 + i, cx + Math.sin(a) * 3.2, cz + Math.cos(a) * 3.2, a + Math.PI, { scripted: true }); }); RB.toss.push({ ps, b: sportBall(c), i: 0, f: null, w: 0.6 }); })); }
+    // dua murid berkejaran di halaman sayap
+    RB.q.push(() => { const c = [[61, 4], [60, -24], [61, -30], [40, 0]].map(([x, z]) => [s * x, z]).find(([x, z]) => [0, 1, 2, 3, 4, 5, 6, 7].every((i) => !blocked(x + Math.sin(i * 0.785) * 4, z + Math.cos(i * 0.785) * 4))); if (c) RB.run.push({ c, a: 0, ps: [0, 1].map((i) => rbOrang(pi, k + 31 + i, c[0] + 4, c[1], 0, { scripted: true })) }); });
+    // yang berjalan-jalan
+    (pi ? [28, 31, 4, 8] : [20, 23, 3, 7]).forEach((node, i) => RB.q.push(() => { RB.ps.push(addWalker({ kind: 'siswa', putri: pi, name: (pi ? NAMES_PI : NAMES_PA)[(i + 4) % 8], speed: 2.4 + i * 0.3 }, { ...studentModel(pi, k + 34 + i), bag: null }, node)); }));
+  });
+}
+function rbSelesai() {
+  RB.on = false; RB.q = []; RB.ps.forEach((g) => { scene.remove(g); const i = npcs.indexOf(g); if (i >= 0) npcs.splice(i, 1); }); RB.toss.forEach((q) => scene.remove(q.b));
+  RB.ps = []; RB.chat = []; RB.toss = []; RB.run = [];
+}
+function updateIstirahat(dt) {
+  if (!['istirahat1', 'santai', 'guru'].includes(phase)) { if (RB.on) rbSelesai(); return; }
+  if (zone !== 'luar') return;
+  if (!RB.on) rbMulai();
+  if (RB.q.length) RB.q.shift()();                                        // dibuat sedikit demi sedikit agar tidak tersendat
+  const P = player.position, dekat = (g, r) => Math.hypot(g.position.x - P.x, g.position.z - P.z) < r;
+  RB.ps.forEach((g) => { g.visible = dekat(g, 75); });                    // yang jauh tidak digambar
+  RB.chat.forEach((c) => {
+    c.t -= dt; if (c.t > 0) return; c.t = 7 + Math.random() * 6; if (!dekat(c.a, 26) || paused || c.a.talk > 0 || c.b.talk > 0) return;
+    const [q, j] = pick(OBROLAN); bubble(c.a, q, 2300); playAnim(c.a, 'beritangan', 1.2); setTimeout(() => { if (RB.on) { bubble(c.b, j, 2300); playAnim(c.b, 'dada', 1); } }, 2000);
+  });
+  RB.t -= dt; if (RB.t <= 0) { RB.t = 2.5 + Math.random() * 3; const n = RB.ps.filter((g) => g.nonton && dekat(g, 30) && !(g.talk > 0)); if (n.length && !paused) { const g = pick(n); playAnim(g, 'lambai', 1.1); bubble(g, pick(SORAK), 1500); } }
+  RB.toss.forEach((q) => {
+    q.b.visible = q.ps[0].visible; const h = q.ps[q.i];
+    if (q.f) { q.f.t += dt; if (flyPos(q.f, q.b.position) >= 1) { q.i = q.n; q.f = null; q.w = 0.35 + Math.random() * 0.6; } return; }
+    q.b.position.set(h.position.x + Math.sin(h.rotation.y) * 0.4, 1.15, h.position.z + Math.cos(h.rotation.y) * 0.4);
+    if ((q.w -= dt) <= 0) { q.n = (q.i + 1 + Math.floor(Math.random() * 3)) % 4; const to = q.ps[q.n]; faceTo(h, to); faceTo(to, h); playAnim(h, 'beritangan', 0.5); q.f = flight(q.b.position, to.position.clone().setY(1.2), 1.3, 0.8); }
+  });
+  RB.run.forEach((r) => {
+    if (r.ps.some((g) => g.talk > 0)) { r.ps.forEach((g) => { g.talk -= dt; g.legL.rotation.x = g.legR.rotation.x = 0; }); return; }
+    r.a += dt * 1.15; r.ps.forEach((g, i) => { const a = r.a - i * 0.55; g.position.set(r.c[0] + Math.sin(a) * 4, 0, r.c[1] + Math.cos(a) * 4); g.rotation.y = a + Math.PI / 2; g.walkT += dt * 14; const w = Math.sin(g.walkT) * 0.85; g.legL.rotation.x = w; g.legR.rotation.x = -w; g.armL.rotation.x = -w; g.armR.rotation.x = w; });
+  });
+}
+// ---------- memilih main di lapangan dari menu istirahat ----------
+const lanjutObj = () => (phase === 'istirahat1' ? breakObj() : phase === 'santai' ? santaiObj() : null);
+let objSebelum = null;
+function keLapangan(k) {
+  if (objective && !/untuk bertanding/.test(objective.text)) objSebelum = objective;
+  const d = k === 'bola' ? { x: 0, z: -37.6 } : doorsOut.find((q) => q.id === k && (q.x > 0) === meP());
+  setObjective(`Ke <b>Lapangan ${{ bola: 'Sepak Bola', voli: 'Voli ' + side(), basket: 'Basket ' + side() }[k]}</b> untuk bertanding`, { x: d.x, z: d.z }, () => { paused = false; if (['istirahat1', 'santai'].includes(phase)) lanjutObj(); else if (objSebelum) { const o = objSebelum; setObjective(o.text, o.has ? { x: o.x, z: o.z } : null, o.run, o.zone); } else objective.has = false; sportAsked = lastTrig = k; k === 'bola' ? joinBall() : joinSport(k); });
+}
+function menuLapangan(sebelum = (f) => f()) {
+  const go = (k) => () => { closeModal(); sebelum(() => keLapangan(k)); };
+  modal(`<div class="tag">⛹️ Main di lapangan</div><div class="big">Mau main apa?</div><p class="muted">Teman-teman sudah di lapangan. Ikuti panah, atau tekan ⏭ untuk langsung ke sana.</p>`, [
+    ['⚽ Sepak bola', go('bola'), 'main'], ['🏐 Bola voli', go('voli'), 'main'], ['🏀 Bola basket', go('basket'), 'main'],
+    ['🚶 Keliling sekolah saja', () => { closeModal(); sebelum(lanjutObj); }, 'small']]);
 }

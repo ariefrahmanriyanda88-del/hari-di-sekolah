@@ -34,7 +34,7 @@ function enterUKS() {
   enterHall('UKS', UKS, 12, { x: dd.x, z: dd.z + 1.5, rot: 0 }, () => {
     roomSpots = [{ ...UKS_SPOTS.petugas, id: 'uks-petugas' }, { ...UKS_SPOTS.ranjang, id: 'uks-ranjang' }];
     bubble(player, "Assalamu'alaikum…", 1500);
-    setTimeout(() => bubble(pt, `Wa'alaikumussalam. Ada keluhan apa, ${state.nama}?`, 2800), 900);
+    setTimeout(() => bubble(pt, `Wa'alaikumussalam. Silakan ke meja, ${state.nama}, ceritakan keluhanmu.`, 2800), 900);
     toast('🩺 Dekati meja petugas untuk berobat');
   }, 'room');
 }
@@ -322,16 +322,17 @@ function enterMasjidWalk() {
   const z0 = me ? 5.6 : -6.4;
   [[-6, 0], [-3.5, 1.6], [5, 0.8], [7, 2.2]].forEach(([x, dz], i) => {
     const m = makePerson(me ? { putri: true, shirt: 0xffffff, bottom: 0xffffff, hijab: 0xffffff, skin: SKINS[i % 4] } : { shirt: 0xffffff, bottom: 0x6d6f73, peci: i % 3 === 0 ? 0xffffff : null, hair: i % 4, hairC: HAIRC[i % 3], tie: false, skin: SKINS[i % 4] });
-    m.position.set(x, 0, z0 + dz); m.rotation.y = Math.PI; m.base = m.position.clone(); m.baseRot = Math.PI; m.cyc = i * 1.7; ms.add(m); sideJamaah.push(m);
+    m.position.set(x, 0, z0 + dz); m.rotation.y = Math.PI; m.base = m.position.clone(); m.baseRot = Math.PI; m.cyc = i * 1.7; m.lepasSepatu(true); ms.add(m); sideJamaah.push(m);
   });
   savedObj = savedObj || objective;
   const md = doorsOut.find((d) => d.id === (me ? 'masjidPI' : 'masjidPA'));
   fade('Masuk masjid…', 700, () => {
     zone = 'masjidin'; interior = { origin: MSJ, D: 24, out: { x: md.x, z: md.z + 2, rot: 0 } };
-    player.base = null; player.position.set(MSJ.x + sp[0], 0, MSJ.z + sp[1]); player.rotation.y = Math.PI / 2;
+    player.lepasSepatu(true); player.base = null; player.position.set(MSJ.x + sp[0], 0, MSJ.z + sp[1]); player.rotation.y = Math.PI / 2;
     camera.position.copy(intOff()).add(player.position);
     roomSpots = [{ ...MW_SPOTS[sd].dhuha, id: 'm-dhuha' }, { ...MW_SPOTS[sd].ngaji, id: 'm-ngaji' }, { ...MW_SPOTS[sd].exit, id: 'm-exit' }];
     lastTrig = computeHit(); paused = false; hud();
+    setTimeout(() => toast(`👞 Sepatu ditaruh di rak depan masjid${me ? ' (kaus kaki tetap dipakai)' : ''}`), 2100);
     toast(`🕌 Lingkaran kuning: ${dhuhaTime() ? 'Sholat Dhuha' : 'Sholat sunnah'} · Mengaji · Keluar`);
   });
 }
@@ -377,7 +378,7 @@ const WD_SPOTS = {};
 function enterWudhuRoom() {
   const id = meP() ? 'wudhuPI' : 'wudhuPA', dd = doorsOut.find((d) => d.id === id), s = id === 'wudhuPA' ? 1 : -1;
   enterHall(`Tempat Wudhu ${side()}`, WDR, 12, { x: dd.x + s * 1.2, z: dd.z, rot: s * Math.PI / 2 }, () => {
-    fillWudhu();
+    fillWudhu(); player.lepasSepatu(true, true);
     roomSpots = [{ ...WD_SPOTS.wudhu, id: 'wudhu' }];
     toast(pendingWudhu ? `Berwudhu di keran (lingkaran kuning) sebelum ${pendingWudhu.sholat === 'mengaji' ? 'mengaji' : 'sholat ' + pendingWudhu.sholat}` : 'Tempat wudhu · berwudhu di keran (lingkaran kuning)');
   }, 'room');
@@ -643,6 +644,7 @@ function wdPerson(i) {
   let m, name;
   if (guru) { const ts = Object.keys(TEACH).filter((t) => TEACH[t].g === (putri ? 'P' : 'L')); name = TEACH[ts[(i * 7) % ts.length]].p; m = makePerson(teacherModel(putri ? 'P' : 'L', i)); nameTag(m, name, 0.45); }
   else { name = (putri ? NAMES_PI : NAMES_PA)[i % 8]; m = makePerson(studentModel(putri, i + 2)); }
+  m.lepasSepatu(true, true);
   Object.assign(m, { name, walkT: 0, wt: Math.random() * 2 });
   scene.add(m); return m;
 }

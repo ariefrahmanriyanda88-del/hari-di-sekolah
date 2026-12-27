@@ -38,6 +38,7 @@ function guruMenu() {
     ['🔍 Cek game tugas', () => guruTugas(), 'main'],
     ['🏫 Ke kelas (amati / mengajar)', () => { closeModal(); guruGo(() => setObjective(`Ke kelas <b>${state.cls}</b>: amati kegiatan belajar atau masuk mengajar`, classDoors[state.cls], knockClass)); toast(`Ikuti panah ke kelas ${state.cls}`); }],
     ['🗺️ Pindah cepat', () => guruPindah()],
+    ['⛹️ Main di lapangan bersama murid', () => menuLapangan((f) => guruGo(f))],
     [`🏢 Keperluan ke ${YYS_NAMA}`, () => guruYayasan()],
     ['🔄 Ganti kelas uji', () => guruKelas()],
     ['Tutup', closeModal, 'small'],
@@ -181,12 +182,12 @@ const gAntum = () => (meP() ? 'anti' : 'antum');
 function guruGreetOpen(n) {
   const nm = state.nama, sp = guruSapaan();
   if (n.role === 'yys') { n.q = Math.floor(Math.random() * YYS_Q.length); return YYS_Q[n.q].t(nm); }   // pengurus yayasan bertanya kepada guru
-  if (n.role === 'kepsek') return pick([`Silakan masuk, ${nm}.`, `${nm}, ahlan. Ada yang ingin dikoordinasikan?`]);
-  if (n.role === 'tu') return pick([`Silakan, ${nm}. Ada keperluan administrasi?`, `Ahlan, ${nm}. Mau mengambil atau menyerahkan berkas?`]);
-  if (n.kind === 'guru') return pick([`Eh, ${nm}. Ahlan wa sahlan.`, `${nm}! Apa kabar, ${gAntum()}?`, `Mari, ${nm}. Sudah selesai mengajar?`]);
+  if (n.role === 'kepsek') return pick([`Silakan masuk, ${nm}.`, `${nm}, ahlan wa sahlan.`]);
+  if (n.role === 'tu') return pick([`Silakan, ${nm}.`, `Ahlan, ${nm}. Mari duduk.`]);
+  if (n.kind === 'guru') return pick([`Eh, ${nm}. Ahlan wa sahlan.`, `${nm}! Ahlan.`, `Mari, ${nm}.`]);
   if (n.kind === 'satpam') return pick([`Pagi, ${sp}. Silakan.`, `${nm}, Ustadz-Ustadzah sudah banyak yang datang.`]);
-  if (n.kind === 'kantin') return `Silakan, ${nm}. Mau pesan apa?`;
-  return pick([`Assalamu'alaikum, ${sp}!`, `Selamat pagi, ${sp}.`, `${sp}… mau ke kelas kami?`]);
+  if (n.kind === 'kantin') return `Silakan, ${nm}.`;
+  return pick([`Assalamu'alaikum, ${sp}!`, `Selamat pagi, ${sp}.`, `Ahlan, ${sp}.`]);
 }
 function guruGreetOptions(n) {
   const sama = !!n.putri === meP();
@@ -211,8 +212,8 @@ function guruDoGreet(n, act) {
     if (d < 2.4) { const nx = n.position.x + dx / d * 2.4, nz = n.position.z + dz / d * 2.4; if (!blocked(nx, nz)) player.position.set(nx, player.position.y, nz); }
   }
   faceTo(player, n); faceTo(n, player); n.talk = 3.5; player.busy = 3.2;
-  if (n.fixed && n.homeRot !== undefined) setTimeout(() => { n.rotation.y = n.homeRot; }, 3600);
   const nm = state.nama, sp = guruSapaan(), an = gAntum();
+  const KABAR = [['Alhamdulillah sehat dan baik.', 'Alhamdulillah. Semoga Allah mudahkan hari ini.'], ['Alhamdulillah baik, mohon doanya.', 'Aamiin, semoga Allah beri kesehatan dan keberkahan.'], ['Baik, alhamdulillah. Ada kabar apa hari ini?', 'Alhamdulillah semuanya lancar, anak-anak juga tertib.']];
   const mine = {
     gKabar: `Assalamu'alaikum, ${n.name}. Apa kabar?`, gDada: `Assalamu'alaikum, ${n.name}.`, gKelas: `${n.name}, bagaimana kelas hari ini?`,
     gZuhur: 'Nanti Zuhur kita berjamaah, ya.', gNgopi: `Sudah istirahat, ${n.sapaan}? Mari ngopi sebentar.`, gBerbagi: `${n.name}, bagaimana pengalaman ${an} menangani kelas yang ramai?`,
@@ -222,7 +223,7 @@ function guruDoGreet(n, act) {
     mSarapan: "Wa'alaikumussalam, Nak. Sudah sarapan?", mTugas: 'Tugasnya sudah dikerjakan?', mNasihat: 'Jangan lupa murajaah hafalan, ya.',
   }[act];
   const reply = {
-    gKabar: [`Wa'alaikumussalam warahmatullah. Alhamdulillah, khair. ${an[0].toUpperCase() + an.slice(1)} bagaimana, ${nm}?`, `Wa'alaikumussalam. Alhamdulillah sehat, ${nm}. Semoga dimudahkan hari ini.`],
+    gKabar: [[`Wa'alaikumussalam warahmatullah. Alhamdulillah, khair. ${an[0].toUpperCase() + an.slice(1)} bagaimana, ${nm}?`, KABAR], `Wa'alaikumussalam. Alhamdulillah sehat, ${nm}. Semoga dimudahkan hari ini.`],
     gDada: [`Wa'alaikumussalam warahmatullah, ${nm}.`],
     gKelas: ['Alhamdulillah, anak-anak semangat. Ada beberapa yang masih perlu dibimbing.', 'Lancar. Tadi materi baru, anak-anak aktif bertanya.', 'Agak ramai, tapi alhamdulillah tugasnya selesai semua.'],
     gZuhur: ['InsyaAllah. Sekalian kita pantau anak-anak berwudhu.', 'Siap, nanti kita bertemu di masjid.'],
@@ -237,17 +238,17 @@ function guruDoGreet(n, act) {
     gLapor: ['Sedang saya rapikan, insyaAllah besok saya bawa ke yayasan.', 'Sudah, kemarin saya serahkan ke Bidang Pendidikan.'],
     gAman: [`Alhamdulillah aman, ${sp}. Tadi pagi jalan ramai, tapi tertib.`],
     gTerima: [`Sama-sama, ${sp}. Sudah tugas kami.`],
-    gKantin: [`Alhamdulillah ramai, ${sp}. Mau dibungkuskan sesuatu?`],
-    mSarapan: [`Sudah, ${sp}. Alhamdulillah!`, `Belum, ${sp}… hehe.`],
-    mTugas: [`Sudah, ${sp}!`, `Sedikit lagi, ${sp}.`],
+    gKantin: [[`Alhamdulillah ramai, ${sp}. Mau dibungkuskan sesuatu?`, [['Boleh, Bu. Nasi dan lauknya satu.', 'Siap, sebentar saya siapkan.'], ['Tidak usah, Bu. Terima kasih.', `Sama-sama, ${sp}.`], ['Menu hari ini apa saja, Bu?', 'Nasi, ayam, sayur bayam, dan buah. Silakan dipilih.']]]],
+    mSarapan: [`Sudah, ${sp}. Alhamdulillah!`, [`Belum, ${sp}… hehe.`, [['Nanti makan di kantin saat istirahat, ya.', `Baik, ${sp}.`], ['Besok sarapan dulu sebelum berangkat.', `InsyaAllah, ${sp}.`], ['Kenapa belum sarapan?', `Tadi bangunnya agak kesiangan, ${sp}. Besok saya perbaiki.`]]]],
+    mTugas: [`Sudah, ${sp}!`, [`Sedikit lagi, ${sp}. Boleh bertanya satu soal?`, [['Boleh, bagian mana?', `Yang nomor terakhir, ${sp}. Nanti di kelas saya tunjukkan.`], ['Coba baca materinya sekali lagi dulu.', `Baik, ${sp}. Terima kasih.`]]]],
     mNasihat: [`InsyaAllah, ${sp}!`, `Baik, ${sp}. Terima kasih.`],
   }[act];
-  if (act === 'gKabar' && n.role === 'yys') reply.splice(0, reply.length, `Wa'alaikumussalam warahmatullah. Alhamdulillah baik, ${nm}. Bagaimana kabar ${an} dan keluarga?`);
+  if (act === 'gKabar' && n.role === 'yys') reply.splice(0, reply.length, [`Wa'alaikumussalam warahmatullah. Alhamdulillah baik, ${nm}. Bagaimana kabar ${an} dan keluarga?`, KABAR]);
   if (act === 'gKabar') { playAnim(player, 'beritangan', 1.4); playAnim(n, 'beritangan', 1.4); }
   else if (act === 'gDada') { playAnim(player, 'dada', 1.4); setTimeout(() => playAnim(n, 'dada', 1.4), 400); }
   else { playAnim(player, 'lambai', 1.1); setTimeout(() => playAnim(n, n.kind === 'siswa' ? 'dada' : 'lambai', 1.1), 450); }
   Audio.sfx('greet');
-  say([{ p: player, t: mine }, { p: n, t: pick(reply), e: 'senang' }], () => { if (n.fixed && n.homeRot !== undefined) n.rotation.y = n.homeRot; });
+  n.talk = 600; say([{ p: player, t: mine }], () => obrol(n, pick(reply), () => { n.talk = 1.5; player.busy = 0.3; if (n.fixed && n.homeRot !== undefined) n.rotation.y = n.homeRot; }));
 }
 
 // pertanyaan dari pengurus yayasan kepada guru: [pertanyaan, 2 jawaban guru, 2 tanggapan pengurus]

@@ -291,6 +291,7 @@ function populateRuang() {
   });
 }
 // sendok di tangan kanan
+const dropSpoon = (p) => { if (p && p.spoon) { p.spoon.removeFromParent(); p.spoon = null; } if (p) p.eater = false; };
 function addSpoon(p) {
   if (p.spoon) return p.spoon;
   const s = new THREE.Group();

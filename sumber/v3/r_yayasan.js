@@ -139,7 +139,7 @@ function enterYayasan(fromUp) {
     roomSpots = [{ ...YY_SPOT.tamu, id: 'yys-tamu' }, { ...YY_SPOT.naik, id: 'yys-naik' }];
     if (fromUp) { player.position.set(YY.x + 9.6, 0, YY.z - 0.2); player.rotation.y = -Math.PI / 2; }   // agak jauh dari lingkaran tangga
     else {
-      say([{ p: player, t: "Assalamu'alaikum… permisi." }, { p: yysRecep, t: `Wa'alaikumussalam, ${state.nama}. Selamat datang di ${YYS_NAMA}. Ada keperluan apa?`, e: 'senang' }]);
+      say([{ p: player, t: "Assalamu'alaikum… permisi." }], () => obrol(yysRecep, [`Wa'alaikumussalam, ${state.nama}. Selamat datang di ${YYS_NAMA}. Ada keperluan apa?`, [['Ingin bertemu pengurus, Ustadz.', 'Silakan, ruangannya di kiri dan kanan. Ketuk pintu dan ucapkan salam dulu, ya.'], ['Balai Pertemuan di sebelah mana, Ustadz?', 'Di lantai 2. Tangganya di kanan belakang.'], ['Hanya ingin melihat-lihat, Ustadz.', 'Silakan berkeliling, semoga berkenan.']]]));
       toast('Lantai 1: ruang pengurus · tangga ke Balai Pertemuan (lantai 2) di kanan belakang');
     }
     lastTrig = computeHit();

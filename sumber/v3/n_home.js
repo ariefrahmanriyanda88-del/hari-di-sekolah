@@ -79,7 +79,7 @@ function setupFamily() {
   ayah.position.set(RUMAH.x - 1.3, 0, RUMAH.z - 1.3); ayah.rotation.y = 0; sitPose(ayah, true); nameTag(ayah, 'Ayah', 0.5, 2.4); scene.add(ayah);
   ibu = makePerson({ putri: true, shirt: 0x8a3b5c, bottom: 0x3a3a3a, hijab: 0xe9c9d4 });
   ibu.position.set(RUMAH.x + 1.3, 0, RUMAH.z - 1.3); ibu.rotation.y = 0; sitPose(ibu, true); nameTag(ibu, 'Ibu', 0.5, 2.4); scene.add(ibu);
-  [ayah, ibu].forEach((p) => { addSpoon(p); p.eater = true; p.phase = Math.random() * 6; p.rate = 0.9; });
+  [ayah, ibu].forEach((p) => { p.lepasSepatu(true); addSpoon(p); p.eater = true; p.phase = Math.random() * 6; p.rate = 0.9; });
 }
 const homeCam = new THREE.Vector3(), homeLook = new THREE.Vector3();
 // adegan rumah: geser gambar agar wajah Ayah & Ibu tidak tertutup jendela percakapan
@@ -99,11 +99,11 @@ function homeMorning() {
   setupFamily(); setHomeCam(); clearParkedMotor();
   zone = 'rumah'; paused = true; hud();
   player.visible = true; sitPose(player, false);
-  player.position.set(RUMAH.x - 1.3, 0, RUMAH.z + 1.3); player.rotation.y = Math.PI; sitPose(player, true); addSpoon(player);
+  player.position.set(RUMAH.x - 1.3, 0, RUMAH.z + 1.3); player.rotation.y = Math.PI; sitPose(player, true); player.lepasSepatu(true); addSpoon(player);
   camera.position.copy(homeCam); camera.lookAt(homeLook);
   $('modal').classList.add('low'); homeView(true);
   const puasa = isRamadan();
-  bubble(ibu, puasa ? `Semangat puasanya, ${state.nama}. Tadi sahurnya cukup, kan?` : `Ayo sarapan dulu, ${state.nama}, sebelum berangkat.`, 2800);
+  bubble(ibu, puasa ? `Semangat puasanya, ${state.nama}. Alhamdulillah tadi sudah sahur bersama.` : `Ayo sarapan dulu, ${state.nama}, sebelum berangkat.`, 2800);
   const meal = () => {
     if (puasa) return modal(`<div class="tag">🌙 Pagi di bulan Ramadan</div><div class="big">Sedang berpuasa</div><p class="muted">Sudah makan sahur dan sholat Subuh bersama keluarga. Saatnya berpamitan ke sekolah.</p>`, [['🤝 Berpamitan', pamit, 'main'], ['⏩ Lewati adegan pagi', () => leaveHome('jalan'), 'small']]);
     modal(`<div class="tag">🏠 Pagi di rumah · 06.10</div><div class="big">Sarapan bersama keluarga</div><p class="muted">Ayah dan Ibu sudah menunggu di meja makan.</p>`, [
@@ -125,16 +125,16 @@ function homeMorning() {
   const done = () => modal(`<div class="tag">Doa sesudah makan</div><div class="doa"><span class="ar">اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِيْنَ</span><i>Alhamdulillahilladzii ath‘amanaa wa saqaanaa wa ja‘alanaa muslimiin</i></div>`, [['🤲 Aamiin', pamit, 'main']]);
   const pamit = () => {
     addPts(3); toast(isRamadan() ? '+3 ⭐ Sahur & berpamitan dengan keluarga' : '+3 ⭐ Sarapan & berdoa bersama keluarga');
-    sitPose(player, false); sitPose(ayah, false); sitPose(ibu, false);
+    [player, ayah, ibu].forEach((p) => { dropSpoon(p); p.anim = null; sitPose(p, false); p.armR.rotation.set(0, 0, 0); });      // sendok ditaruh dulu sebelum salim
     player.position.set(RUMAH.x, 0, RUMAH.z + 2.6); player.rotation.y = Math.PI;
     ayah.position.set(RUMAH.x - 1, 0, RUMAH.z + 1.2); ayah.rotation.y = 0;
     ibu.position.set(RUMAH.x + 1, 0, RUMAH.z + 1.2); ibu.rotation.y = 0;
     modal(`<div class="tag">Berpamitan</div><div class="big">Salim kepada Ayah & Ibu</div>`, [['🤝 Salim kepada Ayah', () => {
-      faceTo(player, ayah); playAnim(player, 'salim', 1.5); playAnim(ayah, 'beritangan', 1.5);
+      $('modal').classList.remove('show'); faceTo(player, ayah); playAnim(player, 'salim', 1.5); playAnim(ayah, 'beritangan', 1.5);
       bubble(player, "Ayah, aku berangkat. Assalamu'alaikum.", 1800);
       setTimeout(() => bubble(ayah, `Wa'alaikumussalam. Belajar yang sungguh-sungguh, ${state.nama}.`, 2600), 900);
       setTimeout(() => modal(`<div class="tag">Berpamitan</div><div class="big">Salim kepada Ibu</div>`, [['🤝 Salim kepada Ibu', () => {
-        faceTo(player, ibu); playAnim(player, 'salim', 1.5); playAnim(ibu, 'beritangan', 1.5);
+        $('modal').classList.remove('show'); faceTo(player, ibu); playAnim(player, 'salim', 1.5); playAnim(ibu, 'beritangan', 1.5);
         bubble(player, "Bu, aku berangkat. Assalamu'alaikum.", 1800);
         setTimeout(() => bubble(ibu, "Wa'alaikumussalam. Hati-hati, jangan lupa sholat, ya.", 2600), 900);
         setTimeout(() => {
@@ -151,7 +151,7 @@ function homeMorning() {
 }
 function leaveHome(how) {
   closeModal(); paused = true; $('modal').classList.remove('low'); homeView(false);
-  if (player.spoon) { player.spoon.removeFromParent(); player.spoon = null; }
+  [player, ayah, ibu].forEach(dropSpoon);
   fade(how === 'motor' ? 'Memakai helm & menyalakan motor…' : 'Berangkat ke sekolah…', 800, () => {
     sitPose(player, false);
     goOutside(HOME.x, HOME.z - 7, Math.PI);

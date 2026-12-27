@@ -157,10 +157,9 @@ function istirahat1() {
      ['🙅 Tidak makan MBG', () => { closeModal(); paused = true; exitClass(() => { toast('Tidak apa-apa. Jangan lupa makan bekalmu dan minum yang cukup, ya'); freeBreak(); }); }]]);
 }
 // istirahat bebas (setelah makan, atau bila tidak makan MBG)
-function freeBreak() {
-  breakEnd = performance.now() + 4 * 60 * 1000;
-  setObjective(`Istirahat bebas! Jelajahi sekolah, lalu kembali ke kelas <b>${state.cls}</b>`, classDoors[state.cls], () => { breakEnd = 0; phase = 'kelas2'; Audio.sfx('bell'); knockClass(); });
-}
+const LAMA_ISTIRAHAT = 6 * 60 * 1000;
+function breakObj() { setObjective(`Istirahat bebas! Main di lapangan atau jelajahi sekolah, lalu kembali ke kelas <b>${state.cls}</b>`, classDoors[state.cls], () => { breakEnd = 0; phase = 'kelas2'; Audio.sfx('bell'); knockClass(); }); }
+function freeBreak() { breakEnd = performance.now() + LAMA_ISTIRAHAT; breakWarned = false; breakObj(); menuLapangan(); }
 const kantinDoor = () => doorsOut.find((d) => d.id === (meP() ? 'kantinPI' : 'kantinPA'));
 let tray = null;
 function enterKantin(mode) {
@@ -233,13 +232,13 @@ function eatScene() {
       [['🤲 Aamiin, kembalikan nampan', () => {
         addPts(5); toast('+5 ⭐ Makanan habis & nampan dikembalikan');
         holdTray(false); sitPose(player, false); ktMarker.visible = true; eatingCam = false; $('modal').classList.remove('low');
-        if (player.spoon) { player.spoon.removeFromParent(); player.spoon = null; }
+        dropSpoon(player);
         if (lunchMode) { lunchMode = false; closeModal(); leaveInterior(); setTimeout(santaiObj, 700); return; }
-        breakEnd = performance.now() + 4 * 60 * 1000;
+        breakEnd = performance.now() + LAMA_ISTIRAHAT; breakWarned = false;
         modal(`<div class="tag">Istirahat masih berlanjut</div><div class="big">Waktunya bebas! 🎉</div>
           <p>Silakan berkeliling sekolah: ikut main <b>⚽ bola</b>, <b>🏐 voli</b>, atau <b>🏀 basket</b>, mampir ke <b>🎮 Lab Komputer</b>, perpustakaan, atau menyapa guru di <b>Ruang Ustadz/Ustadzah</b>.</p>
-          <p class="muted">Bel masuk berbunyi sekitar 4 menit lagi. Boleh juga langsung kembali ke kelas kapan saja.</p>`,
-          [['Keluar kantin', () => { closeModal(); leaveInterior(); setObjective(`Istirahat bebas! Jelajahi sekolah, lalu kembali ke kelas <b>${state.cls}</b>`, classDoors[state.cls], () => { breakEnd = 0; phase = 'kelas2'; Audio.sfx('bell'); knockClass(); }); }, 'main']]);
+          <p class="muted">Bel masuk berbunyi sekitar 6 menit lagi. Boleh juga langsung kembali ke kelas kapan saja.</p>`,
+          [['⚽ Main di lapangan', () => menuLapangan((f) => { leaveInterior(); setTimeout(f, 700); }), 'main'], ['🚶 Keluar kantin', () => { closeModal(); leaveInterior(); breakObj(); }, 'main']]);
       }, 'main']]);
   }
 }
@@ -326,6 +325,7 @@ function lunchChoice() {
   setTimeout(() => modal(`<div class="tag">🍛 ISHOMA · selesai sholat Zuhur</div><div class="big">Mau ke mana sekarang?</div><p>Masih ada waktu istirahat. Boleh makan siang atau jajan di <b>Kantin ${side()}</b>.</p>`, [
     ['🍛 Makan siang di kantin', () => { closeModal(); lunchMode = true; setObjective(`Makan siang di <b>Kantin ${side()}</b>`, kantinDoor(), () => enterKantin(true)); }, 'main'],
     ['🛍️ Belanja jajanan di kantin', () => { closeModal(); lunchMode = false; setObjective(`Belanja jajanan di <b>Kantin ${side()}</b>`, kantinDoor(), () => enterKantin('jajan')); }, 'main'],
+    ['⚽ Main di lapangan', () => { santaiObj(); menuLapangan(); }],
     ['🌳 Langsung santai', () => { closeModal(); santaiObj(); }, 'small'],
   ]), 900);
 }
@@ -428,7 +428,7 @@ function enterRuang(putri) {
   const h = putri ? ruangP : ruangL, dd = doorsOut.find((d) => d.id === (putri ? 'ruangPI' : 'ruangPA'));
   enterHall(putri ? 'Ruang Ustadzah' : 'Ruang Ustadz', h.origin, h.D, { x: dd.x, z: dd.z - 1.5, rot: Math.PI }, () => {
     const t = h.people[0];
-    say([{ p: player, t: "Assalamu'alaikum… permisi." }].concat(t ? [{ p: t, t: `Wa'alaikumussalam. Ada perlu apa, ${state.nama}?`, e: 'senang' }] : []));
+    say([{ p: player, t: "Assalamu'alaikum… permisi." }], () => { if (t) obrol(t, GURU ? "Wa'alaikumussalam warahmatullah. Mari masuk." : tanyaRuang(t)); });
     toast(`${putri ? 'Ruang Ustadzah' : 'Ruang Ustadz'} · setiap guru punya meja bernama. Meja kosong: gurunya sedang mengajar`);
     if (GURU) guruDeskObj(h);
   });

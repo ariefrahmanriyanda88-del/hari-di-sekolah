@@ -338,21 +338,19 @@ function doGreet(n, act) {
     if (d < 2.4) { const nx = n.position.x + dx / d * 2.4, nz = n.position.z + dz / d * 2.4; if (!blocked(nx, nz)) player.position.set(nx, player.position.y, nz); }
   }
   faceTo(player, n); faceTo(n, player); n.talk = 3.5;
-  if (n.fixed && n.homeRot !== undefined) setTimeout(() => { n.rotation.y = n.homeRot; }, 3600);
   player.busy = 3.2;
   const nm = state.nama, fi = meP() ? 'fiiki' : 'fiik';
+  const U = n.sapaan || '';
   const reply = {
     salim: [`Wa'alaikumussalam warahmatullah. Barakallahu ${fi}, ${nm}.`],
-    salimPagi: [`Wa'alaikumussalam, selamat datang ${nm}! Semangat belajar hari ini.`],
-    dadaPagi: [`Wa'alaikumussalam, selamat pagi ${nm}. Semangat, ya!`],
-    dada: [`Wa'alaikumussalam warahmatullah, ${nm}.`, 'Wa\'alaikumussalam. Semangat belajarnya, ya!'],
-    tanya: ['Cek di kelas, tugasnya sudah saya siapkan.', 'Jangan lupa murajaah hafalan juga!'],
-    salamPak: [`Wa'alaikumussalam! Hati-hati di jalan, ${nm}.`],
-    pagi: ['Pagi! Jangan lupa senyum hari ini!', 'Pagi! Sudah sarapan belum?'],
-    kantin: [`Wa'alaikumussalam. Sama-sama, ${nm}. Dihabiskan, ya!`],
-    salamTeman: ['Wa\'alaikumussalam! Semangat ya hari ini!', 'Wa\'alaikumussalam! Duduk dekat aku nanti!'],
-    masjid: ['Ayo! Nanti kita ketemu di masjid.', 'Siap! Aku tunggu di tempat wudhu.'],
-    tugas: ['Sudah dong, tadi malam!', 'Belum… nanti bantu aku, ya!', 'Hampir selesai, tinggal satu soal.'],
+    salimPagi: [`Wa'alaikumussalam, selamat datang ${nm}!`],
+    dadaPagi: [`Wa'alaikumussalam, selamat pagi ${nm}.`],
+    dada: [`Wa'alaikumussalam warahmatullah, ${nm}.`],
+    tanya: [['Tugasnya sudah saya siapkan di kelas. Ada yang ingin ditanyakan lagi?', [[`Tidak ada, ${U}. Terima kasih.`, 'Sama-sama. Jangan lupa murajaah hafalan juga!'], [`Tugasnya sulit tidak, ${U}?`, 'InsyaAllah bisa, asal dibaca pelan-pelan. Kalau bingung, tanya saja.'], [`Kalau salah menjawab bagaimana, ${U}?`, 'Tidak apa-apa. Baca pembahasannya, dari situ kita belajar.']]]],
+    salamPak: [`Wa'alaikumussalam, ${nm}!`], pagi: [`Pagi, ${nm}! Jangan lupa senyum hari ini.`],
+    kantin: [`Wa'alaikumussalam. Sama-sama, ${nm}.`], salamTeman: ["Wa'alaikumussalam!", "Wa'alaikumussalam warahmatullah!"],
+    masjid: ['Ayo! Nanti kita ketemu di masjid.', ['Siap! Mau berangkat jam berapa?', [['Begitu azan, kita langsung wudhu.', 'Setuju. Aku tunggu di tempat wudhu.'], ['Lima menit sebelum azan.', 'MasyaAllah, bisa dapat saf depan.'], ['Menurutmu enaknya jam berapa?', 'Sebelum azan saja, biar tidak antre wudhu.']]]],
+    tugas: ['Sudah, alhamdulillah, tadi malam.', ['Belum… nanti bantu aku, ya?', [['Boleh, kita belajar bareng.', 'Alhamdulillah, terima kasih banyak!'], ['Aku juga belum. Kita tanya guru, yuk.', 'Ide bagus. Ayo nanti sama-sama.'], ['Bagian mana yang belum paham?', 'Yang nomor terakhir. Nanti jelaskan pelan-pelan, ya.']]], ['Tinggal satu soal. Kamu sudah?', [['Alhamdulillah sudah.', 'Hebat! Aku menyusul.'], ['Belum, masih separuh.', 'Semangat, sedikit lagi!']]]],
   }[act];
   const mine = { salimPagi: `Assalamu'alaikum, ${n.name}. Selamat pagi.`, dadaPagi: `Assalamu'alaikum, ${n.name}.`, salim: `Assalamu'alaikum, ${n.name}.`, dada: `Assalamu'alaikum, ${n.name}.`,
     tanya: `${n.sapaan}, tugas hari ini apa saja?`, salamPak: `Assalamu'alaikum, ${n.name}!`, pagi: `Selamat pagi, ${n.name}!`, kantin: "Assalamu'alaikum, Bu. Terima kasih!",
@@ -362,8 +360,10 @@ function doGreet(n, act) {
   else { playAnim(player, 'lambai', 1.2); setTimeout(() => playAnim(n, 'lambai', 1.2), 500); }
   Audio.sfx('greet');
   const ex = { salim: 'senang', salimPagi: 'senang', tugas: pick(['senang', 'sedih', '']), masjid: 'senang', salamTeman: 'senang', pagi: 'senang' }[act] || '';
-  say([{ p: player, t: mine, e: act.startsWith('salim') || act.startsWith('dada') ? '' : 'senang' }, { p: n, t: pick(reply), e: ex }],
-    () => { if (n.fixed && n.homeRot !== undefined) n.rotation.y = n.homeRot; });
+  n.talk = 600;                                                     // tidak pergi sebelum percakapan selesai
+  const usai = () => { n.talk = 1.5; player.busy = 0.3; if (n.fixed && n.homeRot !== undefined) n.rotation.y = n.homeRot; };
+  const tanya = !['tanya', 'masjid', 'tugas'].includes(act) && pertanyaan(n);        // sesudah salam, lawan bicara bertanya; pemain menjawab atau bertanya balik
+  say([{ p: player, t: mine, e: act.startsWith('salim') || act.startsWith('dada') ? '' : 'senang' }], () => { const r = pick(reply); tanya ? say([{ p: n, t: r, e: ex }], () => obrol(n, tanya, usai)) : obrol(n, r, usai); });
   if (n.greetDay !== state.day && act !== 'tanya' && act !== 'tugas') {
     n.greetDay = state.day; addPts(2);
     setTimeout(() => toast(n.kind === 'guru' ? '+2 ⭐ Adab menyapa guru' : '+2 ⭐ Adab menyapa'), 900);
@@ -374,11 +374,49 @@ let nearNPC = null;
 function greetOpen(n) {
   const nm = state.nama;
   if (GURU) return guruGreetOpen(n);
-  if (n.kind === 'guru') return n.welcome ? pick([`Selamat pagi, ${nm}! Ayo masuk, sebentar lagi bel.`, `Pagi, ${nm}. Sudah sarapan?`]) : pick([`Eh, ${nm}. Ada yang bisa dibantu?`, `${nm}, sudah siap belajar hari ini?`, `Hm? Ada apa, ${nm}?`]);
-  if (n.kind === 'satpam') return pick([`Pagi, Dik ${nm}! Rapi sekali hari ini.`, 'Hati-hati, jangan lari-lari di dekat gerbang, ya.']);
-  if (n.kind === 'kantin') return `Mau ambil makan, ${nm}?`;
-  return pick([`Hai, ${nm}!`, `${nm}! Dari mana saja?`, `Eh, ${nm}. Sudah dengar tugas hari ini?`]);
+  if (n.kind === 'guru') return n.welcome ? pick([`Selamat pagi, ${nm}!`, `Ahlan wa sahlan, ${nm}.`]) : pick([`Eh, ${nm}. Silakan.`, `${nm}, kemari sebentar.`]);
+  if (n.kind === 'satpam') return pick([`Halo, Dik ${nm}! Rapi sekali hari ini.`, 'Hati-hati, jangan lari-lari di dekat gerbang, ya.']);
+  if (n.kind === 'kantin') return `Silakan, ${nm}.`;
+  return pick([`Hai, ${nm}!`, `Eh, ${nm}!`]);
 }
+// ---------- percakapan tanya-jawab ----------
+// butir percakapan: 'kalimat', atau ['kalimat tanya', [[jawaban pemain, butir berikutnya], …]] (boleh bersambung)
+function obrol(n, it, done) {
+  if (typeof it === 'string') return say([{ p: n, t: it, e: 'senang' }], done);
+  say([{ p: n, t: it[0], ch: it[1].map(([a, b]) => [a, () => { playAnim(player, 'beritangan', 0.9); say([{ p: player, t: a, e: 'senang' }], () => obrol(n, b, done)); }]) }]);
+}
+let lastQ = '';
+function pertanyaan(n) {
+  const nm = state.nama, U = n.sapaan || 'Pak', ra = isRamadan(), jz = n.putri ? 'Jazakillahu' : 'Jazakallahu';
+  const guruPagi = [
+    ra ? [`${nm}, sahurnya tadi lancar?`, [[`Alhamdulillah lancar, ${U}.`, 'Alhamdulillah. Semoga puasanya kuat sampai Magrib.'], [`Hampir kesiangan, ${U}.`, 'Besok pasang alarm, ya. Sahur itu berkah.'], [`Lancar. ${U} sahur dengan apa?`, 'Nasi dan kurma, alhamdulillah. Terima kasih sudah bertanya.']]]
+      : [`${nm}, sudah sarapan?`, [[`Alhamdulillah sudah, ${U}.`, 'Alhamdulillah. Perut kenyang, belajar pun tenang. Silakan masuk.'], [`Belum sempat, ${U}.`, 'Nanti waktu istirahat makan MBG, ya. Besok usahakan sarapan dulu.'], [`Sudah. ${U} sendiri sudah sarapan?`, 'Alhamdulillah sudah tadi di rumah. Terima kasih sudah bertanya.']]],
+    ['Tadi ke sekolah naik apa?', [[`Jalan kaki, ${U}. Rumah saya dekat.`, 'Bagus, sekalian olahraga pagi.'], [`Naik motor, ${U}, pakai helm.`, 'Alhamdulillah, selalu utamakan keselamatan.'], [`Rumah ${U} jauh dari sini?`, 'Lumayan, jadi saya berangkat setelah Subuh.']]],
+    ['Tadi malam tidurnya cukup?', [[`Cukup, ${U}, alhamdulillah.`, 'Bagus. Badan segar, pelajaran mudah masuk.'], [`Agak larut, ${U}, mengerjakan tugas.`, 'Lain kali dicicil sejak sore, ya, supaya tidak begadang.'], [`Supaya tidak mengantuk di kelas bagaimana, ${U}?`, 'Berwudhu, minum air putih, dan duduk tegak. InsyaAllah segar.']]],
+    ['Sudah murajaah hafalan pagi ini?', [[`Sudah, ${U}, sesudah Subuh.`, 'MasyaAllah, pertahankan!'], [`Belum, ${U}.`, 'Sempatkan sebelum pelajaran, beberapa ayat saja sudah baik.'], [`Bagaimana supaya hafalan tidak cepat lupa, ${U}?`, 'Dibaca dalam sholat dan diulang setiap hari, sedikit tetapi rutin.']]],
+  ];
+  if (ra) guruPagi[2][1][2][1] = 'Berwudhu dan duduk tegak. InsyaAllah segar.';
+  const guru = [
+    [`Bagaimana pelajaran hari ini, ${nm}?`, [[`Alhamdulillah menyenangkan, ${U}.`, 'Alhamdulillah. Pertahankan semangatnya.'], [`Ada yang belum saya pahami, ${U}.`, ['Pelajaran bagian mana?', [['Hitungan dan rumusnya.', 'Kerjakan contoh soal pelan-pelan, lalu tanyakan langkah yang membingungkan.'], ['Kosakata bahasanya.', 'Hafalkan lima kata sehari dan pakai dalam kalimat.'], ['Bacaan yang panjang.', 'Garis bawahi kalimat pentingnya dulu, baru dirangkum.']]]], [`${U} mengajar kelas mana setelah ini?`, 'Kelas sebelah. Kalau ada yang ingin ditanyakan, temui saya di ruang guru.']]],
+    ['Sedang membaca buku apa sekarang?', [[`Kisah para sahabat, ${U}.`, 'MasyaAllah, ambil teladannya, ya.'], [`Belum ada, ${U}.`, 'Mampir ke perpustakaan, banyak buku bagus di sana.'], [`Ada buku yang ${U} sarankan?`, 'Mulailah dari sirah Nabi. Banyak teladan yang bisa ditiru.']]],
+    ['Sudah murajaah hari ini?', [[`Sudah, ${U}, alhamdulillah.`, 'MasyaAllah, semoga istiqamah.'], [`Belum, ${U}. Nanti setelah sholat.`, 'Baik, jangan sampai terlewat, ya.'], [`${U} biasanya murajaah kapan?`, 'Sesudah Subuh, saat pikiran masih segar.']]],
+  ];
+  const satpam = [
+    ['Berangkat sendiri atau diantar?', [['Sendiri. Rumah saya dekat.', 'Hati-hati waktu menyeberang, pakai zebra cross.'], ['Diantar ayah.', 'Alhamdulillah. Salam untuk ayahnya, ya.'], ['Berjaga dari jam berapa?', 'Dari pagi sekali. Alhamdulillah, hari ini aman.']]],
+    ['Barang bawaannya sudah lengkap semua?', [['Sudah lengkap.', 'Bagus, silakan masuk.'], ['Sepertinya ada yang tertinggal.', 'Tenang, lapor ke wali kelas. Jangan pulang sendiri tanpa izin.'], ['Kalau menemukan barang hilang, diserahkan ke mana?', 'Ke pos satpam, nanti kami umumkan.']]],
+  ];
+  const kantin = [['Makanannya cocok di lidah, Nak?', [['Enak sekali, Bu, alhamdulillah.', 'Alhamdulillah, senang mendengarnya.'], ['Boleh minta sayurnya ditambah, Bu?', 'Boleh sekali. Sayur bikin sehat.'], ['Besok menunya apa, Bu?', 'InsyaAllah ikan bakar dan sayur bayam.']]]];
+  const teman = [
+    ['Nanti istirahat mau main apa?', [['Sepak bola!', 'Ayo! Kita satu tim, ya.'], ['Voli atau basket.', 'Seru! Aku ikut.'], ['Kamu maunya apa?', 'Aku ikut saja, yang penting bareng.']]],
+    ['Kamu paham pelajaran kemarin?', [['Paham, alhamdulillah.', 'Wah, nanti ajari aku, ya.'], ['Belum semuanya.', 'Sama. Kita tanya guru bareng, yuk.'], ['Kamu sendiri bagaimana?', 'Lumayan, tinggal latihan soal.']]],
+    ['Kemarin sore ke mana saja?', [['Di rumah, membantu orang tua.', 'MasyaAllah, berbakti sekali.'], ['Belajar kelompok.', 'Lain kali ajak aku, ya!'], ['Istirahat saja. Kalau kamu?', 'Aku mengaji di musala dekat rumah.']]],
+  ];
+  if (!ra) teman.push(['Bawa bekal hari ini?', [['Bawa, nanti kita bagi dua.', `${jz} khairan! Kamu baik sekali.`], ['Tidak, aku makan MBG.', 'Sama, ayo ke kantin bareng.'], ['Kamu bawa apa?', 'Roti buatan ibu. Nanti kita makan bersama.']]]);
+  const P = n.kind === 'guru' ? (n.welcome ? guruPagi : guru) : n.kind === 'satpam' ? satpam : n.kind === 'kantin' ? (ra ? null : kantin) : teman;
+  if (!P) return null;
+  const c = P.filter((q) => q[0] !== lastQ), q = pick(c.length ? c : P); lastQ = q[0]; return q;
+}
+const tanyaRuang = (t) => { const U = t.sapaan || (t.putri ? 'Ustadzah' : 'Ustadz'); return [`Wa'alaikumussalam. Ada perlu apa, ${state.nama}?`, [[`Mau bertanya tentang tugas, ${U}.`, 'Silakan. Baca petunjuknya dulu, kerjakan yang mudah, lalu tanyakan yang sulit.'], [`Mau mengumpulkan buku, ${U}.`, 'Taruh di meja saya, ya. Terima kasih sudah tepat waktu.'], [`Hanya ingin bersilaturahmi, ${U}.`, 'MasyaAllah, silakan. Pintu ruangan ini selalu terbuka.']]]; };
 function openGreet() {
   const n = nearNPC; if (!n || paused) return;
   faceTo(n, player); faceTo(player, n); n.talk = 4;

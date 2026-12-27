@@ -117,6 +117,11 @@ const masjid = { ax: -14, az: -14, bx: 14, bz: 4 };
   [-11, -7.5, -4, -0.5, 2].forEach((z) => { arch(14, 1.1, z, 1.5, 3.1, Math.PI / 2, L); arch(-14, 1.1, z, 1.5, 3.1, -Math.PI / 2, L); });
   [-11, -7, -3, 3, 7, 11].forEach((x) => arch(x, 1.1, -14, 1.5, 3.1, Math.PI, L));
   label('Pintu Putra', -6, 5.35, 5.7, 0.75); label('Pintu Putri', 6, 5.35, 5.7, 0.75);
+  // rak & sepatu jamaah di kiri-kanan tiap pintu (tidak menghalangi pintu)
+  [[-6, 0], [6, 1]].forEach(([dx, pi]) => [-1, 1].forEach((sd) => {
+    const x0 = dx + sd * 2.55; [0.12, 0.4].forEach((y) => sbox(x0, y, 6.05, 1.5, 0.05, 0.42, 0xa9703f)); [-0.74, 0.74].forEach((d) => sbox(x0 + d, 0.25, 6.05, 0.06, 0.5, 0.42, 0x8a5a2b));
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { if ((i * 3 + r + pi + sd + 5) % 5 === 0) continue; [-0.065, 0.065].forEach((e) => { const x = x0 - 0.54 + i * 0.36 + e, y = r * 0.28 + 0.2; sbox(x, y, 6.06, 0.1, 0.08, 0.26, pi ? [0x4a3a34, 0x8a5a6a, 0x2b2b2b][i % 3] : [0x222226, 0x3b4a66, 0x5a3a22][i % 3]); sbox(x, y - 0.045, 6.06, 0.11, 0.02, 0.27, 0xf6f6f2); }); }
+  }));
   doorOut('masjidPA', -6, 6.4); doorOut('masjidPI', 6, 6.4);
   // leher kubah berjendela lengkung, kubah utama, dan dua kubah kecil
   scyl(0, H + 1.9, -5, 5.5, 5.7, 2.0, W, 32); scyl(0, H + 2.95, -5, 5.85, 5.85, 0.26, G, 32);
