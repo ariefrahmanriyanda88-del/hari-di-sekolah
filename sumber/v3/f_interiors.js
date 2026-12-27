@@ -47,7 +47,7 @@ function sitPose(p, on) {
   p.position.y = on ? -0.32 - DH : 0;
   p.legL.rotation.x = p.legR.rotation.x = on ? -1.5 : 0;
   p.armL.rotation.x = p.armR.rotation.x = on ? -0.8 : 0;
-  p.sitting = on;
+  p.sitting = on; p.knee = p.elbow = undefined;
 }
 function buildClassmates() {
   if (builtFor === state.cls) return;
@@ -55,7 +55,7 @@ function buildClassmates() {
   const putri = isPutri(state.cls);
   SEATS.forEach((s, i) => {
     if (s === MY_SEAT) return;
-    const m = makePerson({ putri, skin: SKINS[i % 4] });
+    const m = makePerson({ putri, skin: SKINS[i % 4], hair: (i * 7 + 1) % 4, hairC: HAIRC[i % 3], face: faceOf(i) });
     m.position.set(s.x, 0, s.z); sitPose(m, true);
     m.phase = Math.random() * 6; room.add(m); classmates.push(m);
   });

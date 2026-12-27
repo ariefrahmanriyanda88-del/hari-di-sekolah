@@ -55,7 +55,7 @@ const addPts = (p) => { state.points += p; dayScore += p; hud(); };
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el.t); el.t = setTimeout(() => el.classList.remove('show'), 1900); }
 
 function goOutside(x, z, rotY = 0) {
-  zone = 'luar'; interior = null;
+  zone = 'luar'; interior = null; player.lepasSepatu(false); player.knee = player.elbow = player.elbowZ = player.elbowZL = undefined;
   if (GURU && guruPrevObj) { const o = guruPrevObj; guruPrevObj = null; setTimeout(() => setObjective(o.text, o.has ? { x: o.x, z: o.z } : null, o.run, o.zone), 60); }
   if (yysPeople.length) yysClear();                  // pengurus yayasan hanya ada di dalam Gedung Yayasan
   if (document.body.classList.contains('homescene')) homeView(false);

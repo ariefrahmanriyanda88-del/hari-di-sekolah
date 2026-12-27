@@ -191,8 +191,8 @@ function portrait(person, expr = '') {
   }
   const face = { ...(model.face || {}), expr };
   const m = makePerson({ ...model, face, bag: null }); POR.s.add(m);
-  POR.c.position.set(0, HEAD_Y - 0.02, model.putri ? 1.75 : 1.6); POR.c.lookAt(0, HEAD_Y - 0.1, 0);
-  POR.r.render(POR.s, POR.c); POR.s.remove(m);
+  POR.c.position.set(0, HEAD_Y - 0.02, 2.55); POR.c.lookAt(0, HEAD_Y - 0.07, 0);
+  POR.r.render(POR.s, POR.c); POR.r.render(POR.s, POR.c); POR.s.remove(m);
   const url = POR.r.domElement.toDataURL(); POR.cache.set(key, url); return url;
 }
 const DLG = { el: null, q: [], typing: false, full: '', i: 0, timer: 0, done: null, speed: 1 };

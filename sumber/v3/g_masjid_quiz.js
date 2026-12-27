@@ -46,17 +46,18 @@ function buildJamaah() {
 }
 function pose(p, name) {
   const b = p.base || p.position; p.position.copy(b);
+  p.lepasSepatu(true);
   p.rotation.x = 0; p.legL.rotation.x = p.legR.rotation.x = 0;
   p.armL.rotation.set(0, 0, 0); p.armR.rotation.set(0, 0, 0);
-  p.knee = ['rukuk', 'sujud', 'duduk', 'salamKanan', 'salamKiri'].includes(name) ? 0 : undefined; p.elbow = name === 'sedekap' ? -0.9 : name === 'takbir' ? -0.3 : undefined;
+  p.knee = p.kneeT = p.elbow = p.elbowT = p.elbowZ = p.elbowZL = undefined;
   const fwd = (d) => { p.position.x += Math.sin(p.rotation.y) * d; p.position.z += Math.cos(p.rotation.y) * d; };
-  if (name === 'takbir') { p.armL.rotation.x = p.armR.rotation.x = -2.7; p.armL.rotation.z = 0.25; p.armR.rotation.z = -0.25; }
-  if (name === 'sedekap') { p.armL.rotation.x = p.armR.rotation.x = -1.0; p.armR.rotation.z = 0.75; p.armL.rotation.z = -0.75; }
-  if (name === 'rukuk') { const a = 1.3; p.rotation.x = a; p.legL.rotation.x = p.legR.rotation.x = -a; p.position.y = HIP * (1 - Math.cos(a)); fwd(-HIP * Math.sin(a)); p.armL.rotation.x = p.armR.rotation.x = -0.35; }
-  if (name === 'sujud') { const a = 1.75; p.rotation.x = a; p.legL.rotation.x = p.legR.rotation.x = -a - 1.4; p.position.y = 0.15 - DH * Math.cos(a); fwd(-0.9 - DH * Math.sin(a)); p.armL.rotation.x = p.armR.rotation.x = -1.2; }
-  if (name === 'duduk' || name === 'salamKanan' || name === 'salamKiri') {
-    p.position.y = -0.42 - DH; p.legL.rotation.x = p.legR.rotation.x = 1.45; p.armL.rotation.x = p.armR.rotation.x = -0.7;
-  }
+  const kaki = (t, k) => { p.legL.rotation.x = p.legR.rotation.x = p.kneeT = t; p.knee = k; };
+  const lengan = (t, e, z = 0) => { p.armL.rotation.x = p.armR.rotation.x = p.elbowT = t; p.elbow = e; p.armL.rotation.z = -z; p.armR.rotation.z = z; };
+  if (name === 'takbir') { lengan(-1.15, -1.75, -0.3); }
+  if (name === 'sedekap') { lengan(-0.35, -1.35, 0.1); p.elbowZ = 0.75; p.elbowZL = -0.75; }
+  if (name === 'rukuk') { const a = 1.42; p.rotation.x = a; kaki(-a, 0); p.position.y = HIP * (1 - Math.cos(a)); fwd(-HIP * Math.sin(a) - 0.08); lengan(-0.8, -0.05); }
+  if (name === 'sujud') { const a = 1.68; p.rotation.x = a; kaki(-a - 0.12, 1.62); p.position.y = 0.5 - HIP * Math.cos(a); fwd(-HIP * Math.sin(a) - 0.25); lengan(-1.55, -1.45, -0.25); }
+  if (name === 'duduk' || name === 'salamKanan' || name === 'salamKiri') { p.position.y = 0.19 - HIP; kaki(-1.5, 2.95); lengan(-0.42, -0.42); }
   if (name === 'salamKanan') p.rotation.z = 0, p.rotation.y = (p.baseRot ?? Math.PI) - 0.6;
   else if (name === 'salamKiri') p.rotation.y = (p.baseRot ?? Math.PI) + 0.6;
   else p.rotation.y = p.baseRot ?? Math.PI;

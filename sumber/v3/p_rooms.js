@@ -469,7 +469,7 @@ function kid(i) { const putri = Math.random() < 0.5, m = makePerson(studentModel
 const VLEN = (v) => (v.car ? 4.4 : 2.1);
 function seatParent(v) {
   const p = v.parent; p.rotation.set(0, 0, 0); p.walkT = 0;
-  if (v.car) { p.position.set(-0.45, 0.1 - DH * 0.85, 0.2); p.scale.setScalar(0.85); }                 // setir kanan
+  if (v.car) { p.position.set(-0.45, 0.06, 0.2); p.scale.setScalar(0.72); }                 // setir kanan
   else { p.scale.setScalar(1); p.position.set(0, 0.55 - DH, -0.1); }
   p.legL.rotation.x = p.legR.rotation.x = -1.2; p.armL.rotation.x = p.armR.rotation.x = -1.1;
   v.g.add(p);

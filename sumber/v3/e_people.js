@@ -2,8 +2,8 @@
 // =====================================================================
 //  ORANG-ORANG: pemain, guru (nama asli), teman sekelas, satpam, pemain bola
 // =====================================================================
-const SKINS = [0xf0c8a0, 0xe2b48c, 0xd6a77a, 0xf3d1b0];
-const HAIRC = [0x222222, 0x3b2a1e, 0x4a3426];
+const SKINS = [0xefbd92, 0xe0a677, 0xc98d5e, 0xf4cba4];
+const HAIRC = [0x1e1c1b, 0x29211c, 0x231d1a];
 const faceOf = (i) => ({ eye: i % 3, brow: (i >> 1) % 2, mouth: i % 4 === 3 ? 2 : i % 2, glasses: i % 7 === 3 ? 0x333333 : null });
 const TSHIRT = [0x2e4b80, 0x3a6e4a, 0x5b4a8a, 0x2b6f7a, 0x6b4a2b];
 const HIJAB = [0xe9dfc9, 0xf2e6f0, 0xd7e6f2, 0xe6d3b3, 0xf5f0e6];

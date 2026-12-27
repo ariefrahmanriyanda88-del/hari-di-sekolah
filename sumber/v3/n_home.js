@@ -43,7 +43,7 @@ const PARK_SLOT = { x: -37 + 9 * 3, z: 51 };
 let riding = false, myMotor = null, helmet = null;
 function startRiding() {
   myMotor = makeMotor(meP() ? 0xd9577a : 0x3b7dd8); myMotor.position.y = -(0.55 - DH); player.add(myMotor);
-  helmet = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 12, 0, Math.PI * 2, 0, Math.PI / 1.7), mat(0xffffff)); helmet.position.set(0, HEAD_Y + 0.02, -0.01); player.add(helmet);
+  helmet = new THREE.Mesh(new THREE.SphereGeometry(0.41, 20, 14, 0, Math.PI * 2, 0, Math.PI / 1.85), mat(0xffffff)); helmet.position.set(0, HEAD_Y + 0.03, -0.03); helmet.rotation.x = -0.25; player.add(helmet);
   riding = true; ridePose(true);
 }
 function ridePose(on) {

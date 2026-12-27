@@ -192,7 +192,7 @@ function lombaMenu() {
   modal(`<div class="tag">🇮🇩 Lomba 17-an di lapangan</div><div class="big">Pilih lomba</div><p class="muted">Tekan tombol <b>TEKAN!</b> (atau Spasi) secepat mungkin. Bertandinglah dengan sportif!</p>`,
     L.map(([k, t]) => [t + (lombaDone.has(k) ? ' ✓' : ''), () => { closeModal(); startLomba(k); }, 'left']).concat([['🏆 Pembagian hadiah & selesai', () => { closeModal(); lombaDone.clear(); endEvent('Dirgahayu Republik Indonesia ke-82! Merdeka!'); }, 'main']]));
 }
-function goOutsideSilent(x, z, rot) { zone = 'acara'; interior = null; player.position.set(x, 0, z); player.rotation.y = rot; }
+function goOutsideSilent(x, z, rot) { player.lepasSepatu(false); zone = 'acara'; interior = null; player.position.set(x, 0, z); player.rotation.y = rot; }
 function startLomba(kind) {
   acaraClear(); PROPS[kind].visible = true; zone = 'acara';
   const me = meP(), rivals = [], N = kind === 'pinang' ? 0 : 4;
