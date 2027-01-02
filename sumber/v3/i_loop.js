@@ -224,8 +224,11 @@ if (GURU) {                                                         // layar awa
   $('gurubtn').onclick = () => guruMenu();
 }
 let onlineDone = '';
-const MABAR_KODE = (new URLSearchParams(location.search).get('mabar') || '').replace(/\D/g, '').slice(0, 6);
-if (MABAR_KODE) $('mabarbtn').innerHTML = `👥 Gabung Mabar · kode ${MABAR_KODE}`;
+const MABAR_KODE = (new URLSearchParams(location.search).get('mabar') || '').replace(/[^\w-]/g, '').slice(0, 30);
+if (MABAR_KODE && !GURU) {                                          // dibuka dari link mabar: cukup nama & kelas
+  document.body.classList.add('linkmabar'); $('kodewrap').firstChild.textContent = 'Kode kelas (boleh kosong)'; $('mabarbtn').classList.add('main'); $('mabarbtn').innerHTML = /^\d{6}$/.test(MABAR_KODE) ? `👥 Gabung Mabar · kode ${MABAR_KODE}` : '👥 Masuk ke Mabar';
+  const c = DATA.classes.find((k) => 'ruang-' + k.replace(/\s+/g, '-') === MABAR_KODE); if (c) { sel.value = c; startLabel(); }
+}
 if (GURU) $('mabarbtn').style.display = 'none';
 $('mabarbtn').onclick = async () => {                                // langsung mabar dari layar awal (tanpa mengubah permainan yang tersimpan)
   const nm = $('nama').value.trim(), btn = $('mabarbtn'); if (!nm) { $('nama').classList.add('err'); $('nama').focus(); return; }

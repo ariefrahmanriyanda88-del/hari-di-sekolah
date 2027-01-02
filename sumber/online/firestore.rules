@@ -69,6 +69,17 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.host == request.auth.uid
         && request.resource.data.host == resource.data.host
         && request.resource.data.guru == resource.data.guru;
+      // ruang tetap (selalu terbuka): dijalankan perangkat peserta, pindah otomatis bila perangkat itu pergi
+      allow create: if signedIn() && tetap() && request.resource.data.host == request.auth.uid;
+      allow update: if signedIn() && tetap() && resource.data.tetap == true
+        && ((resource.data.host == request.auth.uid && request.resource.data.host in [request.auth.uid, ''])
+            || (request.resource.data.host == request.auth.uid && request.resource.data.detak == request.time
+                && (resource.data.host == '' || resource.data.detak < request.time - duration.value(40, 's') || isGuru() || isAdmin())));
+      function tetap() {
+        return kode.matches('ruang-(putra|putri|X{1,2}I{0,2}-P[AI]-[0-9]{1,2})')
+          && request.resource.data.tetap == true && (request.resource.data.guru == false || isGuru() || isAdmin())
+          && request.resource.data.papan is list && request.resource.data.papan.size() <= 60;
+      }
       allow delete: if isAdmin() || (signedIn() && resource.data.host == request.auth.uid);
 
       match /pemain/{uid} {
@@ -84,7 +95,7 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/mabar/$(kode));
         allow update: if signedIn() && request.auth.uid == uid && rapi()
           && request.resource.data.nama == resource.data.nama;
-        allow delete: if signedIn() && (request.auth.uid == uid || isAdmin() || ruang().host == request.auth.uid);
+        allow delete: if signedIn() && (request.auth.uid == uid || isAdmin() || isGuru() || ruang().host == request.auth.uid);
       }
     }
 

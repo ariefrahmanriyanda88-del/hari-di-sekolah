@@ -96,9 +96,21 @@ const HDS = {
         return { uid, jk: r.jk };
       } catch (e) { throw new Error(mabarError(e)); }
     },
+    // ---- ruang tetap: selalu ada. Perangkat pertama yang masuk menjalankan ruang; bila ia pergi, perangkat lain melanjutkan ----
+    async lihat(ids) { if (B.ready) await B.ready(); if (!B.user()) await B.anon(); return Promise.all(ids.map((i) => B.get('mabar', i).catch(() => null))); },
+    async masukTetap(id, R, p, paksa) {
+      try {
+        if (B.ready) await B.ready(); const uid = B.user() ? B.user().uid : await B.anon(); let host = false;
+        try { host = await B.klaim('mabar', id, (d) => (!d || !d.host || d.host === uid || paksa || Date.now() - (d.detak || 0) > 45000 ? { ...R, host: uid, tetap: true, guru: !!R.guru, fase: 'ganti', papan: [], detak: B.now() } : null)); } catch (e) { const d = await B.get('mabar', id); if (!d || !d.host) throw e; }
+        if (host) { const L = await B.q(`mabar/${id}/pemain`); await Promise.all(L.map((x) => B.del(`mabar/${id}/pemain`, x.id).catch(() => {}))); } else await this.daftar(id, p);
+        return { host, uid };
+      } catch (e) { throw new Error(mabarError(e)); }
+    },
+    daftar: (id, p) => B.set(`mabar/${id}/pemain`, B.user().uid, { nama: p.nama, putri: p.putri, av: p.av, qi: -1, j: -1, ms: 0 }),
+    lepasTetap: (id) => B.upd('mabar', id, { host: '', guru: false, fase: 'ganti', papan: [] }),
     dengar: (kode, cb, er) => B.watch('mabar', kode, cb, er),
     dengarPemain: (kode, cb, er) => B.watchCol(`mabar/${kode}/pemain`, cb, er),
-    ubah: (kode, d) => B.upd('mabar', kode, d),
+    ubah: (kode, d) => B.upd('mabar', kode, /^ruang-/.test(kode) ? { ...d, detak: B.now() } : d),
     jawab: (kode, d) => B.upd(`mabar/${kode}/pemain`, B.user().uid, d),
     keluar: (kode) => B.del(`mabar/${kode}/pemain`, B.user().uid),
     keluarkan: (kode, uid) => B.del(`mabar/${kode}/pemain`, uid),
