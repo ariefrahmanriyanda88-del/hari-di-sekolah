@@ -8,7 +8,7 @@ import {
   getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, onSnapshot, deleteField, runTransaction,
 } from 'firebase/firestore';
 
-import { getDatabase, ref, set, update, remove, push, onDisconnect, onChildAdded, onChildChanged, onChildRemoved, query as kueri, limitToLast } from 'firebase/database';
+import { getDatabase, ref, set, update, remove, push, onDisconnect, onChildAdded, onChildChanged, onChildRemoved, onValue, query as kueri, limitToLast } from 'firebase/database';
 
 const norm = (o) => { for (const k in o) if (o[k] && typeof o[k].toMillis === 'function') o[k] = o[k].toMillis(); return o; };
 const wrapUser = (u) => u && { uid: u.uid, email: u.email, emailVerified: u.emailVerified, anon: u.isAnonymous };
@@ -17,11 +17,12 @@ function makeFirebase(cfg) {
   const app = initializeApp(cfg);
   const auth = getAuth(app); auth.languageCode = 'id';
   const db = getFirestore(app);
+  let masukT = null; const tamu = async () => { if (auth.authStateReady) await auth.authStateReady(); if (auth.currentUser) return auth.currentUser.uid; masukT ||= signInAnonymously(auth).finally(() => { masukT = null; }); return (await masukT).user.uid; };   // satu akun tamu walau dipanggil bersamaan
   // ---------- hutan bersama: posisi pemain lewat Realtime Database ----------
   const rt = cfg.databaseURL ? getDatabase(app) : null;
   const arena = rt && (async (ruang, data, cb) => {
     if (auth.authStateReady) await auth.authStateReady();
-    const uid = (auth.currentUser || (await signInAnonymously(auth)).user).uid, akar = `arena/${ruang}`, aku = ref(rt, `${akar}/p/${uid}`), mulai = Date.now(), T = []; let lama = '', kali = 0, tutup = false;
+    const uid = await tamu(), akar = `arena/${ruang}`, aku = ref(rt, `${akar}/p/${uid}`), mulai = Date.now(), T = []; let lama = '', kali = 0, tutup = false;
     await onDisconnect(aku).remove();
     const jejak = ref(rt, `${akar}/p`), tk = (s) => { if (s.key !== uid) cb.tokoh(s.key, s.val()); };
     T.push(onChildAdded(jejak, tk), onChildChanged(jejak, tk), onChildRemoved(jejak, (s) => { if (s.key !== uid) cb.tokoh(s.key, null); }));
@@ -33,8 +34,10 @@ function makeFirebase(cfg) {
       kena: (v, d) => catat({ j: 'k', v, d }), kalah: (v) => { if (v) catat({ j: 'm', v }); }, tamat: () => catat({ j: 't', v: '' }),
       keluar: () => { tutup = true; T.forEach((f) => f()); remove(aku).catch(() => {}); onDisconnect(aku).cancel().catch(() => {}); } };
   });
+  let geser = 0; if (rt) onValue(ref(rt, '.info/serverTimeOffset'), (s) => { geser = s.val() || 0; });
+  const pantau = rt && ((ruang, cb) => { const r = ref(rt, `arena/${ruang}/p`), f = (s) => cb(s.key, s.val()), T = [onChildAdded(r, f), onChildChanged(r, f), onChildRemoved(r, (s) => cb(s.key, null))]; return () => T.forEach((x) => x()); });
   return {
-    demo: false, arena,
+    demo: false, arena, pantau, jamServer: () => Date.now() + geser,
     onUser: (cb) => onAuthStateChanged(auth, (u) => cb(wrapUser(u))),
     user: () => wrapUser(auth.currentUser),
     ready: () => (auth.authStateReady ? auth.authStateReady() : Promise.resolve()),
@@ -44,7 +47,7 @@ function makeFirebase(cfg) {
     verifikasi: () => sendEmailVerification(auth.currentUser),
     reset: (e) => sendPasswordResetEmail(auth, e),
     reload: async () => { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); return wrapUser(auth.currentUser); },
-    anon: async () => (auth.currentUser || (await signInAnonymously(auth)).user).uid,
+    anon: () => tamu(),
     get: async (c, id) => { const s = await getDoc(doc(db, c, id)); return s.exists() ? norm({ id: s.id, ...s.data() }) : null; },
     set: (c, id, d) => setDoc(doc(db, c, id), d),
     add: (c, d) => addDoc(collection(db, c), d).then((r) => r.id),
@@ -104,6 +107,9 @@ function makeMock(adminEmail) {
   };
   return api;
 }
+
+// ruang kendali Hutan Terbuka per kelas: 'X PA 1' -> 'ruang-X-PA-51' (terpisah dari ruang Mabar)
+export const ruangHutan = (k) => 'ruang-' + String(k).trim().replace(/\s+/g, '-').replace(/(\d+)$/, (n) => 50 + +n);
 
 export function makeBackend() {
   const C = window.HDS_CONFIG || {};

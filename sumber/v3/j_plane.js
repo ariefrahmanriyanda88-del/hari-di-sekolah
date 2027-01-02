@@ -38,9 +38,38 @@ const LAB_GAMES = [
 ];
 function openLab() {
   modal(`<div class="tag">Lab Komputer</div><div class="big">🎮 Arcade Edukasi</div><p class="muted">Pilih permainan, lalu pilih mapel yang ingin dilatih.</p>`,
-    [['👥 Mabar · main bersama<br><small>Cepat-cepatan menjawab lewat kode ruang, atau lawan komputer</small>', () => { closeModal(); paused = true; mabarMasuk({ nama: state.nama || 'Siswa', putri: meP(), kelas: state.cls, keluar: backToLab }); }, 'opt left']].concat(LAB_GAMES.map(([id, t, d]) => [`${t}<br><small>${d}</small>`, () => labMapel(id), 'opt left'])).concat([['Keluar', closeModal, 'small']]));
+    [['👥 Mabar · main bersama teman<br><small>Hutan Terbuka atau Balap Lari, pilih kelas dan pelajaran</small>', () => pilihMabar(() => menuHutan(openLab), () => mabarMasuk({ nama: state.nama || 'Siswa', putri: meP(), kelas: state.cls, keluar: backToLab }), openLab), 'opt left']].concat(LAB_GAMES.map(([id, t, d]) => [`${t}<br><small>${d}</small>`, () => labMapel(id), 'opt left'])).concat([['Keluar', closeModal, 'small']]));
+}
+// kelas & pelajaran dipilih murid (putra hanya kelas PA, putri hanya kelas PI)
+const kelasSama = (putri) => DATA.classes.filter((k) => isPutri(k) === !!putri);
+const opsiKelas = (putri, k) => kelasSama(putri).map((c) => `<option ${c === k ? 'selected' : ''}>${esc(c)}</option>`).join('');
+const opsiMapel = (m, min = 3) => Object.keys(QBANK).filter((k) => QBANK[k].length >= min).sort((a, b) => (ONLINE_GURU[b] ? 1 : 0) - (ONLINE_GURU[a] ? 1 : 0)).map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${esc(SUBJ[k] || k)}${ONLINE_GURU[k] ? ' ⭐' : ''}</option>`).join('');
+let soalKelas = '', pilKelas = '', pilMapel = '';
+async function muatKelas(k) {                                          // tanpa kode kelas: soal guru untuk kelas yang dipilih tetap ikut dimuat
+  if (!window.HDS || SCHOOL.demo || window.HDS.aktif || !window.HDS.masukGuru || soalKelas === k) return; try { const r = await window.HDS.masukGuru(k); Object.assign(QBANK, r.bank); ONLINE_GURU = r.guru || {}; soalKelas = k; } catch (e) { /* memakai soal bawaan */ }
+}
+function pilihMabar(hutan, lari, batal, lain) {                                // main bersama teman: pilih gamenya dulu
+  modal('<div class="tag">👥 Main bersama teman</div><div class="big">Mau main apa?</div>', [
+    ['🌴 Hutan Terbuka<br><small>Jelajah bebas, cari kotak soal, bertahan dari serangan teman</small>', () => { closeModal(); paused = true; hutan(); }, 'opt left'],
+    ['🏃 Balap Lari<br><small>Cepat-cepatan menjawab soal bersama</small>', () => { closeModal(); paused = true; lari(); }, 'opt left'],
+    ...(lain ? LAB_GAMES.filter((g) => g[0] !== 'hutan').map(([id, t, d]) => [`${t}<br><small>Main sendiri · ${d}</small>`, () => { closeModal(); paused = true; lain(id); }, 'opt left']) : []), ['◀ Kembali', batal, 'small']]);
+}
+async function menuLain(game, batal) {                                 // permainan sendiri dari layar awal: pilih kelas & pelajaran
+  const putri = meP(); pilKelas = kelasSama(putri).includes(pilKelas) ? pilKelas : state.cls;
+  modal(`<div class="tag">${LAB_GAMES.find((g) => g[0] === game)[1]}</div><div class="pilih"><label>Kelas<select id="phk">${opsiKelas(putri, pilKelas)}</select></label><label>Pelajaran<select id="phm">${opsiMapel(pilMapel)}</select></label></div>`, [['▶️ Mulai', () => { pilMapel = $('phm').value; state.cls = pilKelas; startLabGame(game, pilMapel); }, 'main'], ['◀ Kembali', batal, 'small']]);
+  const cek = async () => { await muatKelas(pilKelas); if ($('phm')) $('phm').innerHTML = opsiMapel(pilMapel); }; $('phk').onchange = () => { pilKelas = $('phk').value; cek(); }; $('phm').onchange = () => { pilMapel = $('phm').value; }; cek();
+}
+async function menuHutan(batal) {                                      // memilih kelas & pelajaran sebelum masuk hutan
+  const putri = meP(); pilKelas = kelasSama(putri).includes(pilKelas) ? pilKelas : state.cls; let s = null, urut = 0;
+  const masuk = (m, tunggu) => { closeModal(); paused = true; if (!hutanKeluar) labReturn = true; const gm = tunggu ? null : guruMapel(m); startRimba({ s: m, a: 'lab', b: '', g: [gm ? gm.full : ''], gp: gm ? gm.p : '', gg: gm ? gm.g : 'L', lab: true, tunggu, kelas: pilKelas }, QBANK[m], () => {}); };
+  modal(`<div class="tag">🌴 Hutan Terbuka</div><div class="pilih"><label>Kelas<select id="phk">${opsiKelas(putri, pilKelas)}</select></label><label id="phml">Pelajaran<select id="phm">${opsiMapel(pilMapel)}</select></label></div><p id="phi" class="muted">⏳ Mencari permainan dari guru…</p>`, [['▶️ Masuk hutan', () => { const m = $('phm').value; pilMapel = m; if (s && s.main) masuk(Object.keys(QBANK)[0], true); else masuk(m, false); }, 'main'], ['◀ Kembali', batal, 'small']]);
+  const cek = async () => { const n = ++urut, N = bHutan(), i = () => $('phi'); s = null; if (i()) i().innerHTML = '⏳ Mencari permainan dari guru…'; $('phml').style.display = ''; await muatKelas(pilKelas); if (n !== urut || !$('phm')) return; $('phm').innerHTML = opsiMapel(pilMapel);
+    if (N) s = await Promise.race([N.lihat(pilKelas).catch(() => null), new Promise((r) => setTimeout(r, 6000, null))]); if (n !== urut || !i()) return;
+    if (s && s.main) { i().innerHTML = `🟢 <b>${esc(s.oleh)}</b> sedang memandu <b>${esc(SUBJ[s.mapel] || s.mapel)}</b> di kelas ini. Kamu otomatis ikut pelajaran itu.`; $('phml').style.display = 'none'; } else i().innerHTML = 'Belum ada guru yang memulai di kelas ini. Silakan latihan dengan pelajaran pilihanmu; begitu guru menekan Mulai, pelajarannya mengikuti guru.'; };
+  $('phk').onchange = () => { pilKelas = $('phk').value; cek(); }; $('phm').onchange = () => { pilMapel = $('phm').value; }; cek();
 }
 function labMapel(game) {
+  if (game === 'hutan') return menuHutan(openLab);
   const codes = Object.keys(QBANK).filter((k) => QBANK[k].length >= 3);
   modal(`<div class="tag">Lab Komputer · ${LAB_GAMES.find((g) => g[0] === game)[1]}</div><p class="muted">Pilih mapel (soal latihan dari bank soal mapel; nanti guru bisa menambahkannya sendiri)</p><div class="mbg">${codes.map((k) => `<button type="button" data-k="${k}">${esc(SUBJ[k] || k)}${guruMapel(k) ? `<small style="display:block;font-weight:600;opacity:.75">${esc(guruMapel(k).p)}</small>` : ''}</button>`).join('')}</div>`,
     [['◀ Ganti permainan', openLab, 'small']]);
@@ -59,7 +88,7 @@ function startLabGame(game, code) {
   else startQuiz(lesson, bank, done);
 }
 function backToLab() {
-  labReturn = false; Audio.setTrack('sekolah'); player.visible = true;
+  labReturn = false; if (hutanKeluar) { const f = hutanKeluar; hutanKeluar = null; closeModal(); Audio.setTrack('sekolah'); player.visible = true; return f(); } Audio.setTrack('sekolah'); player.visible = true;
   scene.background.set(0xbfe3f5); scene.fog.color.set(0xbfe3f5);
   const d = doorsOut.find((x) => x.id === 'lab'); goOutside(d.x, d.z + 1.5, 0);
 }

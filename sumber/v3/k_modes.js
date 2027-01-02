@@ -3,7 +3,7 @@
 //  JENIS GAME TUGAS GURU: Arena (ala ZEP), Battle, Balap
 // =====================================================================
 const MODES = { arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌴 Hutan Terbuka', jelajah: '🌲 Jelajah Hutan' };
-let ONLINE_MODE = {}, ONLINE_GURU = {};
+let hutanKeluar = null, ONLINE_MODE = {}, ONLINE_GURU = {};
 // guru mapel untuk suatu pelajaran: pemilik paket soal (Panel Guru), atau guru di jadwal kelas
 function guruMapel(code) {
   const on = ONLINE_GURU[code];
@@ -11,7 +11,7 @@ function guruMapel(code) {
   for (const d of (DATA.sched[state.cls] || [])) for (const b of d.blocks || []) if (b.s === code && b.g && b.g[0] && TEACH[b.g[0]]) return { ...TEACH[b.g[0]], full: b.g[0] };
   return null;
 }
-const lessonTag = (lesson) => lesson.lab ? `Latihan Lab Komputer${lesson.gp ? ' · bersama ' + esc(lesson.gp) : ''}` : 'Tugas dari ' + esc(teacherInfo(lesson.g[0]).p);
+const lessonTag = (lesson) => lesson.sesi ? 'Dipandu ' + esc(lesson.gp) : lesson.lab ? `Latihan Lab Komputer${lesson.gp ? ' · bersama ' + esc(lesson.gp) : ''}` : 'Tugas dari ' + esc(teacherInfo(lesson.g[0]).p);
 // ---- catatan jawaban untuk pembahasan di akhir game (tanda ✓/✗ + jawaban benar) ----
 let REVIEW = [];
 const qText = (q) => plainText(q.q || '');
@@ -54,7 +54,7 @@ function gameResult(title, lesson, correct, total, score, list, back, mode) {
     <p>+${pts} ⭐ masuk ke poin harian</p>${reviewHtml()}`, back);
 }
 function returnToClass(done) {
-  closeModal(); paused = true; ctl([]); $('qhud').classList.remove('show'); $('qbanner').classList.remove('show'); $('top').style.display = '';
+  closeModal(); paused = true; if (hutanKeluar) { labReturn = false; const f = hutanKeluar; hutanKeluar = null; ctl([]); $('qhud').classList.remove('show'); $('qbanner').classList.remove('show'); $('top').style.display = ''; Audio.setTrack('sekolah'); player.visible = true; return fade('Kembali…', 600, f); } ctl([]); $('qhud').classList.remove('show'); $('qbanner').classList.remove('show'); $('top').style.display = '';
   if (labReturn) return fade('Kembali ke Lab Komputer…', 600, backToLab);
   fade('Kembali ke kelas…', 600, () => { Audio.setTrack('sekolah'); player.visible = true; backToClass(done); });
 }

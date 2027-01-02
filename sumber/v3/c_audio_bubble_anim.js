@@ -154,6 +154,7 @@ const Audio = (() => {
       if (kind === 'ayun') { geser(320, 900, 0.35, 0.08); geser(140, 90, 0.2, 0.2, 'triangle'); }
       if (kind === 'pantul') geser(180, 1000, 0.32, 0.18, 'triangle');
       if (kind === 'gendang') { geser(190, 62, 0.34, 0.6); geser(95, 50, 0.4, 0.4); }
+      if (kind === 'kuda') { [0, 0.1, 0.2].forEach((d, i) => geser(900 - i * 120, 560 - i * 90, 0.16, 0.06, 'sawtooth', t + d)); [0.4, 0.52, 0.7, 0.82].forEach((d) => geser(210, 90, 0.06, 0.25, 'triangle', t + d)); }
       if (kind === 'ayunan') geser(520, 180, 0.12, 0.07, 'triangle');
       if (kind === 'hantam') { geser(170, 55, 0.14, 0.5); geser(420, 90, 0.07, 0.14, 'square'); }
       if (kind === 'tapak') geser(120, 60, 0.1, 0.2);

@@ -221,12 +221,13 @@ if (GURU) {                                                         // layar awa
   $('schoolsub').textContent = '🧑‍🏫 Mode Guru · berkeliling sekolah & mencoba tugas (nilai tidak masuk rekap)';
   const lbl = () => { $('startbtn').textContent = `Masuk sebagai ${guruNama($('nama').value)}`; $('resetbtn').style.display = 'none'; };
   $('nama').addEventListener('input', lbl); $('gurujk').onchange = () => { GURU.jk = $('gurujk').value; lbl(); }; sel.addEventListener('change', lbl); lbl();
-  $('gurubtn').onclick = () => guruMenu();
+  $('gurubtn').onclick = () => guruMenu(); { const b = document.createElement('button'); b.type = 'button'; b.id = 'gnilai'; b.textContent = '📊 Nilai'; b.onclick = guruPanel; document.body.appendChild(b); }
 }
 let onlineDone = '';
-const MABAR_KODE = (new URLSearchParams(location.search).get('mabar') || '').replace(/[^\w-]/g, '').slice(0, 30);
+const HUTAN_LINK = !GURU && new URLSearchParams(location.search).has('hutan');
+const MABAR_KODE = HUTAN_LINK ? 'hutan' : (new URLSearchParams(location.search).get('mabar') || '').replace(/[^\w-]/g, '').slice(0, 30);
 if (MABAR_KODE && !GURU) {                                          // dibuka dari link mabar: cukup nama & kelas
-  document.body.classList.add('linkmabar'); $('kodewrap').firstChild.textContent = 'Kode kelas (boleh kosong)'; $('mabarbtn').classList.add('main'); $('mabarbtn').innerHTML = /^\d{6}$/.test(MABAR_KODE) ? `👥 Gabung Mabar · kode ${MABAR_KODE}` : '👥 Masuk ke Mabar';
+  document.body.classList.add('linkmabar'); $('kodewrap').firstChild.textContent = 'Kode kelas (boleh kosong)'; $('mabarbtn').classList.add('main'); $('mabarbtn').innerHTML = /^\d{6}$/.test(MABAR_KODE) ? `👥 Gabung Mabar · kode ${MABAR_KODE}` : HUTAN_LINK ? '🌴 Masuk Hutan Terbuka' : '👥 Main bersama teman';
   const c = DATA.classes.find((k) => 'ruang-' + k.replace(/\s+/g, '-') === MABAR_KODE); if (c) { sel.value = c; startLabel(); }
 }
 if (GURU) $('mabarbtn').style.display = 'none';
@@ -235,7 +236,11 @@ $('mabarbtn').onclick = async () => {                                // langsung
   const kode = $('kode').value.trim().toUpperCase().replace(/\s/g, ''), key = kode + '|' + sel.value + '|' + nm;
   if (window.HDS && !SCHOOL.demo && kode && onlineDone !== key) { const t = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳ Menghubungkan…'; try { const r = await window.HDS.masukMurid(nm, sel.value, kode); Object.assign(QBANK, r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); onlineDone = key; } catch (e) { $('kodeerr').textContent = e.message || String(e); btn.disabled = false; btn.innerHTML = t; return; } btn.disabled = false; btn.innerHTML = t; }
   Audio.start(); $('start').classList.add('hide');
-  mabarMasuk({ nama: nm, putri: isPutri(sel.value), kelas: sel.value, kode: MABAR_KODE, keluar: () => { goOutside(0, 63, Math.PI); paused = true; hud(); $('start').classList.remove('hide'); } });
+  const pulang = () => { goOutside(0, 63, Math.PI); paused = true; hud(); $('start').classList.remove('hide'); };
+  const lari = () => mabarMasuk({ nama: nm, putri: isPutri(sel.value), kelas: sel.value, kode: MABAR_KODE, keluar: pulang });
+  const hutan = (batal, game) => { if (matchMedia('(pointer:coarse)').matches) goLandscape(); const lama = state; state = { ...state, day: 1, cls: sel.value, nama: nm }; setPlayer(isPutri(sel.value)); document.body.classList.add('playing'); paused = true; const pulih = () => { state = lama; document.body.classList.remove('playing'); }; hutanKeluar = () => { pulih(); pulang(); }; (game ? (f) => menuLain(game, f) : menuHutan)(() => { hutanKeluar = null; closeModal(); pulih(); batal(); }); };
+  if (/^(\d{6}|ruang-.*)$/.test(MABAR_KODE)) return lari(); if (HUTAN_LINK) return hutan(pulang);
+  const buka = () => pilihMabar(() => hutan(buka), lari, () => { closeModal(); pulang(); }, (g) => hutan(buka, g)); buka();
 };
 $('startbtn').onclick = async () => {
   const nm = $('nama').value.trim();

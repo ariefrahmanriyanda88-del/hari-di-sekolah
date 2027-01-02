@@ -1,5 +1,5 @@
 // Penghubung game murid <-> server (dimuat sebelum game)
-import { makeBackend, pesanError } from './backend.js';
+import { makeBackend, pesanError, ruangHutan } from './backend.js';
 
 const B = makeBackend();
 const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -115,6 +115,13 @@ const HDS = {
     keluar: (kode) => B.del(`mabar/${kode}/pemain`, B.user().uid),
     keluarkan: (kode, uid) => B.del(`mabar/${kode}/pemain`, uid),
     async tutup(kode, ids) { await Promise.all(ids.map((u) => B.del(`mabar/${kode}/pemain`, u).catch(() => {}))); await B.del('mabar', kode); },
+  },
+  // ---------- Hutan Terbuka yang dipandu guru: pelajaran, jumlah soal, dan waktunya dari Panel Guru ----------
+  hutan: B.demo ? null : {
+    jam: () => (B.jamServer ? B.jamServer() : Date.now()),
+    baca(d) { if (!d || !d.hutan || !d.guru) return null; const ms = d.mulai && d.mulai.toMillis ? d.mulai.toMillis() : +d.mulai || Date.now(); return { id: d.sid, mapel: d.mapel, n: d.n, oleh: d.g || 'Guru', main: d.st === 'main' && !(d.menit && this.jam() > ms + d.menit * 60000), akhir: d.menit ? ms + d.menit * 60000 : 0, bank: toBank(d.soal || []) }; },
+    async lihat(kelas) { if (B.ready) await B.ready(); if (!B.user()) await B.anon(); return this.baca(await B.get('mabar', ruangHutan(kelas))); },
+    async dengar(kelas, cb) { if (B.ready) await B.ready(); if (!B.user()) await B.anon(); return B.watch('mabar', ruangHutan(kelas), (d) => cb(this.baca(d)), () => {}); },
   },
   arena: B.arena ? { masuk: B.arena } : null,                          // hutan bersama teman sekelas
   kirimNilai(o) {
