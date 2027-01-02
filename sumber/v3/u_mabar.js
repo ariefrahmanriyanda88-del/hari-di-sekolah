@@ -83,7 +83,7 @@ function mbDaftarRuang() {
 }
 function mbPeran(id) {
   mbLayar('menu', `<div class="mbk"><div class="tag">${esc(namaRuang(id))}</div><h2>Masuk sebagai apa?</h2><button type="button" class="mbb main" data-x="pandu"><b>🎮 Pemandu</b><small style="display:block">Memilih pelajaran dan menekan Mulai</small></button><button type="button" class="mbb" data-x="tonton"><b>👀 Penonton</b><small style="display:block">Hanya melihat, murid tidak terganggu</small></button>${tb('link', '🔗 Salin link ruang ini')}${tb('balik', 'Kembali', 'kecil')}</div>`, { link: () => mbSalin(linkMabar(id)), balik: mbDaftarRuang, tonton: (b) => mbMasukTetap(id, true, b),
-    pandu: async (b) => { const c = DATA.classes.find((k) => idRuang(k) === id); if (c && window.HDS.masukGuru && MB.soalKelas !== c) { b.disabled = true; try { const r = await window.HDS.masukGuru(c); Object.assign(QBANK, r.bank); ONLINE_GURU = r.guru || {}; if (MB) MB.soalKelas = c; } catch (e) { /* memakai soal yang sudah ada */ } b.disabled = false; } if (MB) mbMasukTetap(id, false, b, true); } });
+    pandu: async (b) => { const c = DATA.classes.find((k) => idRuang(k) === id); if (c && window.HDS.masukGuru && MB.soalKelas !== c) { b.disabled = true; try { const r = await window.HDS.masukGuru(c); pasangBank(r.bank); ONLINE_GURU = r.guru || {}; if (MB) MB.soalKelas = c; } catch (e) { /* memakai soal yang sudah ada */ } b.disabled = false; } if (MB) mbMasukTetap(id, false, b, true); } });
 }
 async function mbSalin(t) { try { await navigator.clipboard.writeText(t); toast('Link disalin ✓'); } catch (e) { toast(t); } }
 // ---------- ruang tetap: selalu terbuka, ronde berjalan sendiri ----------

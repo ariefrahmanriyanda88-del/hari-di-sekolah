@@ -25,5 +25,9 @@ tambahSoal('_ba12', [
   ['{سَافَرَ الطُّلَّابُ إِلَّا زَيْدًا} artinya semua siswa bepergian kecuali Zaid.', true],
 ]);
 const BANK_BA12 = QBANK._ba12; delete QBANK._ba12;
-// bank bawaan menurut kelas; soal dari guru tidak diganggu
-function aturBank(kelas) { if (ONLINE_GURU.BA) return; QBANK.BA = /^XII\b/.test(String(kelas || '').trim()) ? BANK_BA12 : BANK_UMUM_BA; }
+// bank bawaan menurut kelas. Soal guru didahulukan; kalau masih sedikit (kurang dari 10) dilengkapi soal bawaan
+const BANK_ASLI = { ...QBANK }; let bankGuru = {}, bankKelas = '';
+const bankBawaan = (k, kelas) => (k === 'BA' && /^XII\b/.test(String(kelas || '').trim()) ? BANK_BA12 : BANK_ASLI[k]) || [];
+function susunBank() { Object.keys({ ...BANK_ASLI, ...bankGuru }).forEach((k) => { const g = bankGuru[k] || []; QBANK[k] = g.length >= 10 ? g : g.concat(bankBawaan(k, bankKelas)); }); }
+function aturBank(kelas) { bankKelas = kelas; susunBank(); }
+function pasangBank(b) { bankGuru = b || {}; susunBank(); }

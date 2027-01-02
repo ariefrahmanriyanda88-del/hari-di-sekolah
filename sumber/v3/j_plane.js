@@ -46,7 +46,7 @@ const opsiKelas = (putri, k) => kelasSama(putri).map((c) => `<option ${c === k ?
 const opsiMapel = (m, min = 3) => Object.keys(QBANK).filter((k) => QBANK[k].length >= min).sort((a, b) => (ONLINE_GURU[b] ? 1 : 0) - (ONLINE_GURU[a] ? 1 : 0)).map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${esc(SUBJ[k] || k)}${ONLINE_GURU[k] ? ' ⭐' : ''}</option>`).join('');
 let soalKelas = '', pilKelas = '', pilMapel = '';
 async function muatKelas(k) { aturBank(k);                                          // tanpa kode kelas: soal guru untuk kelas yang dipilih tetap ikut dimuat
-  if (!window.HDS || SCHOOL.demo || window.HDS.aktif || !window.HDS.masukGuru || soalKelas === k) return; try { const r = await window.HDS.masukGuru(k); Object.assign(QBANK, r.bank); ONLINE_GURU = r.guru || {}; if (r.bank.BA) ONLINE_GURU.BA ||= 'Guru'; else aturBank(k); soalKelas = k; } catch (e) { /* memakai soal bawaan */ }
+  if (!window.HDS || SCHOOL.demo || window.HDS.aktif || !window.HDS.masukGuru || soalKelas === k) return; try { const r = await window.HDS.masukGuru(k); pasangBank(r.bank); ONLINE_GURU = r.guru || {}; soalKelas = k; } catch (e) { /* memakai soal bawaan */ }
 }
 function pilihMabar(hutan, lari, batal, lain) {                                // main bersama teman: pilih gamenya dulu
   modal('<div class="tag">👥 Main bersama teman</div><div class="big">Mau main apa?</div>', [

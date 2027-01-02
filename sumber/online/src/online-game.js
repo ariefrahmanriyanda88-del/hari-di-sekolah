@@ -119,7 +119,7 @@ const HDS = {
   // ---------- Hutan Terbuka yang dipandu guru: pelajaran, jumlah soal, dan waktunya dari Panel Guru ----------
   hutan: B.demo ? null : {
     jam: () => (B.jamServer ? B.jamServer() : Date.now()),
-    baca(d) { if (!d || !d.hutan || !d.guru) return null; const ms = d.mulai && d.mulai.toMillis ? d.mulai.toMillis() : +d.mulai || Date.now(); return { id: d.sid, mapel: d.mapel, n: d.n, oleh: d.g || 'Guru', siap: d.st === 'siap', menit: d.menit || 0, main: d.st === 'main' && !(d.menit && this.jam() > ms + d.menit * 60000), akhir: d.menit ? ms + d.menit * 60000 : 0, bank: toBank(d.soal || []) }; },
+    baca(d) { if (!d || !d.hutan || !d.guru) return null; const ms = d.mulai && d.mulai.toMillis ? d.mulai.toMillis() : +d.mulai || Date.now(); return { id: d.sid, mapel: d.mapel, n: d.n, oleh: d.g || 'Guru', siap: d.st === 'siap', menit: d.menit || 0, main: d.st === 'main' && !(d.menit && this.jam() > ms + d.menit * 60000), akhir: d.menit ? ms + d.menit * 60000 : 0, campur: d.campur !== false, bank: toBank(d.soal || []) }; },
     guru: () => { const u = B.user(); return !!u && !u.anon; },                     // hanya guru yang masuk lewat Panel Guru yang boleh mengatur (diperiksa juga oleh server)
     atur: (kelas, d) => B.upd('mabar', ruangHutan(kelas), { ...d, ...(d.st === 'main' ? { mulai: B.now() } : {}), host: B.user().uid, detak: B.now() }),
     async lihat(kelas) { if (B.ready) await B.ready(); if (!B.user()) await B.anon(); return this.baca(await B.get('mabar', ruangHutan(kelas))); },

@@ -236,7 +236,7 @@ if (GURU) $('mabarbtn').style.display = 'none';
 $('mabarbtn').onclick = async () => {                                // langsung mabar dari layar awal (tanpa mengubah permainan yang tersimpan)
   const nm = $('nama').value.trim(), btn = $('mabarbtn'); if (!nm) { $('nama').classList.add('err'); $('nama').focus(); return; }
   const kode = $('kode').value.trim().toUpperCase().replace(/\s/g, ''), key = kode + '|' + sel.value + '|' + nm;
-  if (window.HDS && !SCHOOL.demo && kode && onlineDone !== key) { const t = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳ Menghubungkan…'; try { const r = await window.HDS.masukMurid(nm, sel.value, kode); Object.assign(QBANK, r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); onlineDone = key; } catch (e) { $('kodeerr').textContent = e.message || String(e); btn.disabled = false; btn.innerHTML = t; return; } btn.disabled = false; btn.innerHTML = t; }
+  if (window.HDS && !SCHOOL.demo && kode && onlineDone !== key) { const t = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳ Menghubungkan…'; try { const r = await window.HDS.masukMurid(nm, sel.value, kode); pasangBank(r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); onlineDone = key; } catch (e) { $('kodeerr').textContent = e.message || String(e); btn.disabled = false; btn.innerHTML = t; return; } btn.disabled = false; btn.innerHTML = t; }
   Audio.start(); $('start').classList.add('hide');
   aturBank(sel.value); const pulang = () => { goOutside(0, 63, Math.PI); paused = true; hud(); $('start').classList.remove('hide'); };
   const lari = () => mabarMasuk({ nama: nm, putri: isPutri(sel.value), kelas: sel.value, kode: MABAR_KODE, keluar: pulang });
@@ -251,7 +251,7 @@ $('startbtn').onclick = async () => {
   document.body.classList.add('playing');
   if (GURU) {                                                       // ---- mode guru ----
     GURU.jk = $('gurujk').value; const nmG = guruNama(nm);
-    if (window.HDS && window.HDS.masukGuru && !SCHOOL.demo) { try { const r = await window.HDS.masukGuru(sel.value); Object.assign(QBANK, r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); setTimeout(() => toast(r.mapel.length ? `✅ Soal guru dimuat: ${r.mapel.join(', ')}` : 'Belum ada soal online untuk kelas ini'), 1500); } catch (e) {} }
+    if (window.HDS && window.HDS.masukGuru && !SCHOOL.demo) { try { const r = await window.HDS.masukGuru(sel.value); pasangBank(r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); setTimeout(() => toast(r.mapel.length ? `✅ Soal guru dimuat: ${r.mapel.join(', ')}` : 'Belum ada soal online untuk kelas ini'), 1500); } catch (e) {} }
     state = { day: 1, points: 0, cls: sel.value, nama: nmG, avatar: state.avatar }; state.tgl = dsel.value || todayWIB(); ensurePlayable();
     Audio.start(); Audio.loadUrl('azan.mp3'); setPlayer(GURU.jk === 'P');
     builtFor = ''; populate(); populateRuang(); { const e = calEvent(state.tgl); e && e.scene ? startEventDay(e) : startGuruDay(); }
@@ -263,7 +263,7 @@ $('startbtn').onclick = async () => {
       const btn = $('startbtn'); btn.disabled = true; btn.textContent = '⏳ Menghubungkan ke sekolah…';
       try {
         const r = await window.HDS.masukMurid(nm, sel.value, kode);
-        Object.assign(QBANK, r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); onlineDone = key;
+        pasangBank(r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); onlineDone = key;
         setTimeout(() => toast(r.mapel.length ? `✅ Terhubung · soal dari guru: ${r.mapel.join(', ')}` : '✅ Terhubung ke kelas · nilai akan terkirim ke guru'), 1500);
       } catch (e) { btn.disabled = false; startLabel(); $('kodeerr').textContent = e.message || String(e); return; }
       btn.disabled = false;
