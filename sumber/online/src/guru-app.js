@@ -7,7 +7,7 @@ const B = makeBackend();
 const C = window.HDS_CONFIG || {};
 const ADMIN = (C.admin || '').toLowerCase();
 const SUBJ = DATA.subjects, KELAS = DATA.classes, GURUS = DATA.gurus;
-const MODE = { auto: '🔄 Otomatis (bergantian)', arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌲 Jelajah Hutan 3D' };
+const MODE = { auto: '🔄 Otomatis (bergantian)', arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌴 Hutan Terbuka 3D' };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -378,7 +378,7 @@ function editorMateri() {
 
 // =============================== NILAI ===============================
 const fmtTgl = (ms) => (ms ? new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-');
-const GAME = { arena: '🗺️ Arena', battle: '⚔️ Battle', naga: '🐉 Naga', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌲 Hutan', mabar: '👥 Mabar', pesawat: '✈️ Pesawat' };
+const GAME = { arena: '🗺️ Arena', battle: '⚔️ Battle', naga: '🐉 Naga', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌴 Hutan Terbuka', jelajah: '🌲 Jelajah', mabar: '👥 Mabar', pesawat: '✈️ Pesawat' };
 function tabNilai() {
   const F = S.filt; const ks = myKelas();
   F.kelas = F.kelas && ks.includes(F.kelas) ? F.kelas : ks[0]; F.mapel = F.mapel || ''; F.jenis = F.jenis || 'tugas'; F.hari = F.hari ?? 30;

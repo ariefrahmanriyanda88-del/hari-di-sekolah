@@ -149,6 +149,17 @@ const Audio = (() => {
       if (kind === 'greet') { tone(mtof(72), t, 0.3, 'sine', 0.18, master); tone(mtof(79), t + 0.12, 0.45, 'sine', 0.18, master); }
       if (kind === 'bell') [0, 0.35, 0.7].forEach((d, i) => tone(mtof([84, 79, 84][i]), t + d, 0.9, 'sine', 0.16, master));
       if (kind === 'tick') tone(mtof(88 + Math.floor(Math.random() * 3)), t, 0.04, 'square', 0.035, master);
+      const geser = (a, b, d, v, w = 'sine', s = t) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = w; o.frequency.setValueAtTime(a, s); o.frequency.exponentialRampToValueAtTime(b, s + d); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(0.0001, s + d); o.connect(g); g.connect(master); o.start(s); o.stop(s + d + 0.02); };
+      if (kind === 'loncat') geser(260, 620, 0.16, 0.12, 'triangle');
+      if (kind === 'ayun') { geser(320, 900, 0.35, 0.08); geser(140, 90, 0.2, 0.2, 'triangle'); }
+      if (kind === 'pantul') geser(180, 1000, 0.32, 0.18, 'triangle');
+      if (kind === 'gendang') { geser(190, 62, 0.34, 0.6); geser(95, 50, 0.4, 0.4); }
+      if (kind === 'ayunan') geser(520, 180, 0.12, 0.07, 'triangle');
+      if (kind === 'hantam') { geser(170, 55, 0.14, 0.5); geser(420, 90, 0.07, 0.14, 'square'); }
+      if (kind === 'tapak') geser(120, 60, 0.1, 0.2);
+      if (kind === 'cebur') { geser(700, 120, 0.4, 0.14); [0, 0.06, 0.13].forEach((d) => geser(900 - d * 3000, 300, 0.2, 0.08, 'triangle', t + d)); }
+      if (kind === 'gemuruh') { geser(70, 42, 0.42, 0.5); geser(54, 38, 0.4, 0.3, 'triangle', t + 0.1); }
+      if (kind === 'gajah') { geser(330, 720, 0.25, 0.1, 'sawtooth'); geser(720, 420, 0.5, 0.08, 'sawtooth', t + 0.25); }
       if (kind === 'knock') [0, 0.16].forEach((d) => tone(180, t + d, 0.08, 'square', 0.12, master));
     },
   };

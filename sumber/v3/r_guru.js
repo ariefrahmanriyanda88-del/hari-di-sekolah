@@ -66,6 +66,7 @@ function guruPlay(b) {
     ['⚔️ Battle', () => { closeModal(); paused = true; guruGo(() => startBattle(b, bank, back)); }, 'main'],
     ['🏎️ Balap', () => { closeModal(); paused = true; guruGo(() => startRace(b, bank, back)); }, 'main'],
     ['🌳 Petualangan', () => { closeModal(); paused = true; guruGo(() => startAdventure(b, bank, back)); }, 'main'],
+    ['🌴 Hutan Terbuka 3D', () => { closeModal(); paused = true; guruGo(() => startRimba(b, bank, back)); }, 'main'],
     ['🌲 Jelajah Hutan 3D', () => { closeModal(); paused = true; guruGo(() => startHutan(b, bank, back)); }, 'main'],
     ['Kembali', guruTugas, 'small'],
   ]);

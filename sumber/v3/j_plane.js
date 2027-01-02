@@ -27,7 +27,8 @@ function makePlane() {
 const flyer = makePlane(); flyer.visible = false; pg.add(flyer);
 let labReturn = false;
 const LAB_GAMES = [
-  ['hutan', '🌲 Jelajah Hutan 3D', 'Berjalan bebas di hutan, temukan Batu Ilmu dan jawab soalnya'],
+  ['hutan', '🌴 Hutan Terbuka 3D', 'Jelajahi hutan bebas, cari kotak soal, hadapi pemain lain'],
+  ['jelajah', '🌲 Jelajah Hutan 3D', 'Berjalan bebas di hutan, temukan Batu Ilmu dan jawab soalnya'],
   ['pesawat', '✈️ Pesawat Ilmu', 'Terbang melewati cincin jawaban yang benar'],
   ['battle', '⚔️ Battle Raksasa Lupa', 'Serang monster dengan jawaban yang benar'],
   ['naga', '🐉 Petualangan Naga (fantasi)', 'Duel sihir melawan Naga Penjaga Ilmu'],
@@ -53,7 +54,8 @@ function startLabGame(game, code) {
   else if (game === 'naga') startBattle(lesson, bank, done, 'naga');
   else if (game === 'balap') startRace(lesson, bank, done);
   else if (game === 'petualangan') startAdventure(lesson, bank, done);
-  else if (game === 'hutan') startHutan(lesson, bank, done);
+  else if (game === 'hutan') startRimba(lesson, bank, done);
+  else if (game === 'jelajah') startHutan(lesson, bank, done);
   else startQuiz(lesson, bank, done);
 }
 function backToLab() {

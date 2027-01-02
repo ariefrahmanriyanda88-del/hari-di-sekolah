@@ -116,6 +116,7 @@ const HDS = {
     keluarkan: (kode, uid) => B.del(`mabar/${kode}/pemain`, uid),
     async tutup(kode, ids) { await Promise.all(ids.map((u) => B.del(`mabar/${kode}/pemain`, u).catch(() => {}))); await B.del('mabar', kode); },
   },
+  arena: B.arena ? { masuk: B.arena } : null,                          // hutan bersama teman sekelas
   kirimNilai(o) {
     if (!this.aktif) return Promise.resolve(false);
     const m = this.murid, u = B.user();

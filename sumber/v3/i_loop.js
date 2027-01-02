@@ -12,7 +12,7 @@ const LAND = () => innerWidth > innerHeight && matchMedia('(pointer:coarse)').ma
 cv.addEventListener('pointerdown', (e) => {
   if (paused) return;
   if (LAND() && e.clientX > innerWidth * 0.5) return;        // mendatar: setengah kiri untuk jempol kiri (berjalan)
-  if (zone === 'hutan' && joy.active) return;                // jari kedua memutar pandangan
+  if ((zone === 'hutan' || zone === 'rimba') && joy.active) return;                // jari kedua memutar pandangan
   document.body.classList.add('joying');
   joy.active = true; joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.dx = joy.dy = 0;
   jb.style.left = e.clientX + 'px'; jb.style.top = e.clientY + 'px'; jb.classList.add('show'); jk.style.transform = 'translate(-50%,-50%)';
@@ -97,8 +97,8 @@ function tunePerf(now) {
 }
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  updateNPCs(dt); updateAuto(dt); updateRoom(t); updateDoorMarks(t); updateAcara(dt); updateQuiz(dt); updateFly(dt); updateKantin(t); updateBattle(dt, t); updateRace(dt); updateAdv(dt); updateHutan(dt); updateMabar(dt); updateSports(dt); checkBreakBell(); updateHome(t); updateSideJamaah(t); updateLate(dt); updateUpacara(dt);
-  { const qg = ['tualang', 'hutan', 'balap', 'pesawat', 'kuis'].includes(zone); if (qg !== loop.qg) { loop.qg = qg; document.body.classList.toggle('qgame', qg); if (!qg) $('qbanner').classList.remove('mini'); } }
+  updateNPCs(dt); updateAuto(dt); updateRoom(t); updateDoorMarks(t); updateAcara(dt); updateQuiz(dt); updateFly(dt); updateKantin(t); updateBattle(dt, t); updateRace(dt); updateAdv(dt); updateHutan(dt); updateRimba(dt); updateMabar(dt); updateSports(dt); checkBreakBell(); updateHome(t); updateSideJamaah(t); updateLate(dt); updateUpacara(dt);
+  { const qg = ['tualang', 'hutan', 'rimba', 'balap', 'pesawat', 'kuis'].includes(zone); if (qg !== loop.qg) { loop.qg = qg; document.body.classList.toggle('qgame', qg); if (!qg) $('qbanner').classList.remove('mini'); } }
   updateFootball(dt, mainAktif());
   const animating = updateAnim(player, dt);
   if (player.busy > 0) player.busy -= dt;
@@ -152,7 +152,7 @@ function loop() {
   else if (zone === 'kelas') { camera.position.lerp(classCam, 1 - Math.pow(0.01, dt)); camera.lookAt(classLook); }
   else if (zone === 'rumah') { camera.position.lerp(homeCam, 1 - Math.pow(0.01, dt)); camera.lookAt(homeLook); }
   else if (zone === 'masjid') { camera.position.lerp(msCam, 1 - Math.pow(0.01, dt)); camera.lookAt(msLook); }
-  else if (['pesawat', 'battle', 'balap', 'tualang', 'hutan', 'mabar', 'upacara', 'acara'].includes(zone)) { /* kamera diatur oleh mode game masing-masing */ }
+  else if (['pesawat', 'battle', 'balap', 'tualang', 'hutan', 'rimba', 'mabar', 'upacara', 'acara'].includes(zone)) { /* kamera diatur oleh mode game masing-masing */ }
   else {
     const off = zone === 'luar' ? tmp.copy(CAM_OFF).multiplyScalar(player.busy > 0 ? 0.42 : 1) : zone === 'kuis' ? tmp.copy(quizCam()) : tmp.copy(intOff());
     off.add(player.position);
@@ -163,7 +163,7 @@ function loop() {
   updateDoors(dt, player); updateBubbles(); updateTags(); updateMatch(dt); updateEsa(dt); updateIstirahat(dt); updateTraffic(dt); updateWudhuCrowd(dt);
   const mvWant = zone === 'luar' && !paused && !riding && !player.sitting;
   if (mvWant !== mvShown) { mvShown = mvWant; $('mv').classList.toggle('show', mvWant); if (!mvWant && player.position.y > 0) { player.position.y = 0; jumpV = 0; } }
-  frameN++; if (frameN % 2 === 0) { followShadow(zone === 'hutan' && hutan ? { x: HTN.x + hutan.p.x, z: HTN.z + hutan.p.z, jauh: 1 } : zone === 'mabar' ? mabarBayang() : player.position); renderer.shadowMap.needsUpdate = true; }
+  frameN++; if (frameN % 2 === 0) { followShadow(zone === 'hutan' && hutan ? { x: HTN.x + hutan.p.x, z: HTN.z + hutan.p.z, jauh: 1 } : zone === 'rimba' && rimba ? { x: HTN.x + rimba.aku.x, z: HTN.z + rimba.aku.z, jauh: 1 } : zone === 'mabar' ? mabarBayang() : player.position); renderer.shadowMap.needsUpdate = true; }
   tunePerf(clock.getElapsedTime ? performance.now() : 0);
   if (window.__view) { const q = window.__view; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }
   renderer.render(scene, camera);

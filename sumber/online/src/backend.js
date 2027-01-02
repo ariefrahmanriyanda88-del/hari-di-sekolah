@@ -8,6 +8,8 @@ import {
   getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, onSnapshot, deleteField, runTransaction,
 } from 'firebase/firestore';
 
+import { getDatabase, ref, set, update, remove, push, onDisconnect, onChildAdded, onChildChanged, onChildRemoved, query as kueri, limitToLast } from 'firebase/database';
+
 const norm = (o) => { for (const k in o) if (o[k] && typeof o[k].toMillis === 'function') o[k] = o[k].toMillis(); return o; };
 const wrapUser = (u) => u && { uid: u.uid, email: u.email, emailVerified: u.emailVerified, anon: u.isAnonymous };
 
@@ -15,8 +17,24 @@ function makeFirebase(cfg) {
   const app = initializeApp(cfg);
   const auth = getAuth(app); auth.languageCode = 'id';
   const db = getFirestore(app);
+  // ---------- hutan bersama: posisi pemain lewat Realtime Database ----------
+  const rt = cfg.databaseURL ? getDatabase(app) : null;
+  const arena = rt && (async (ruang, data, cb) => {
+    if (auth.authStateReady) await auth.authStateReady();
+    const uid = (auth.currentUser || (await signInAnonymously(auth)).user).uid, akar = `arena/${ruang}`, aku = ref(rt, `${akar}/p/${uid}`), mulai = Date.now(), T = []; let lama = '', kali = 0, tutup = false;
+    await onDisconnect(aku).remove();
+    const jejak = ref(rt, `${akar}/p`), tk = (s) => { if (s.key !== uid) cb.tokoh(s.key, s.val()); };
+    T.push(onChildAdded(jejak, tk), onChildChanged(jejak, tk), onChildRemoved(jejak, (s) => { if (s.key !== uid) cb.tokoh(s.key, null); }));
+    T.push(onChildAdded(kueri(ref(rt, `${akar}/e`), limitToLast(12)), (s) => { const v = s.val(); if (v && v.u !== uid && v.t > Date.now() - 60000 && Date.now() - mulai > 800) cb.kejadian(v); }));
+    const catat = (o) => { if (tutup) return; const r = push(ref(rt, `${akar}/e`)); set(r, { u: uid, t: Date.now(), ...o }).then(() => setTimeout(() => remove(r).catch(() => {}), 2500)).catch(() => {}); };
+    return { uid,
+      kirim: (d) => { const s = JSON.stringify(d); if (tutup || (s === lama && ++kali % 20)) return; lama = s; set(aku, { ...data, ...d }).catch(() => {}); },
+      lempar: (o) => catat({ j: 'l', x: Math.round(o.x * 10) / 10, z: Math.round(o.z * 10) / 10, r: Math.round(Math.atan2(Math.sin(o.r), Math.cos(o.r)) * 100) / 100, v: String(o.v || 0) }),
+      kena: (v, d) => catat({ j: 'k', v, d }), kalah: (v) => { if (v) catat({ j: 'm', v }); }, tamat: () => catat({ j: 't', v: '' }),
+      keluar: () => { tutup = true; T.forEach((f) => f()); remove(aku).catch(() => {}); onDisconnect(aku).cancel().catch(() => {}); } };
+  });
   return {
-    demo: false,
+    demo: false, arena,
     onUser: (cb) => onAuthStateChanged(auth, (u) => cb(wrapUser(u))),
     user: () => wrapUser(auth.currentUser),
     ready: () => (auth.authStateReady ? auth.authStateReady() : Promise.resolve()),

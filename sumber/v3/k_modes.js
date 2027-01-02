@@ -2,7 +2,7 @@
 // =====================================================================
 //  JENIS GAME TUGAS GURU: Arena (ala ZEP), Battle, Balap
 // =====================================================================
-const MODES = { arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌲 Jelajah Hutan' };
+const MODES = { arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌴 Hutan Terbuka', jelajah: '🌲 Jelajah Hutan' };
 let ONLINE_MODE = {}, ONLINE_GURU = {};
 // guru mapel untuk suatu pelajaran: pemilik paket soal (Panel Guru), atau guru di jadwal kelas
 function guruMapel(code) {

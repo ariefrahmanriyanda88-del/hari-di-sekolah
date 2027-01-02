@@ -258,7 +258,7 @@ function updateHutan(dt) {
 function hutSelesai() {
   const H = hutan; if (H.over) return; H.over = true; H.go = false; ctl([]); $('qbanner').classList.remove('show'); H.score += H.hearts * 50; Audio.sfx('bell'); bubble(H.me, 'Alhamdulillah, sampai!', 1800); playAnim(H.me, 'lambai', 1.6); hutPercik(H.p.x, 3, H.p.z, 50);
   setTimeout(() => {
-    gameResult('🌲 Jelajah selesai!', H.lesson, H.correct, H.pos.length, H.score, null, [[GURU ? 'Selesai' : labReturn ? 'Kembali ke lab' : 'Kembali ke kelas', () => { const d = H.done; hutBersih(); returnToClass(d); }, 'main']], 'hutan');
+    gameResult('🌲 Jelajah selesai!', H.lesson, H.correct, H.pos.length, H.score, null, [[GURU ? 'Selesai' : labReturn ? 'Kembali ke lab' : 'Kembali ke kelas', () => { const d = H.done; hutBersih(); returnToClass(d); }, 'main']], 'jelajah');
     const e = document.createElement('p'); e.className = 'muted'; e.textContent = `✨ Cahaya ilmu ${H.orb} · 🌟 Bintang ${H.star}/${H.stars.length} · ❤️ sisa ${H.hearts}${H.faint ? ` · istirahat ${H.faint}×` : ''}`; $('mbody').appendChild(e);
   }, 1200);
 }
@@ -273,8 +273,8 @@ renderer.domElement.addEventListener('pointerdown', (e) => { if (zone === 'hutan
 renderer.domElement.addEventListener('pointermove', (e) => { const H = hutan; if (!H || !H.drag || H.drag.id !== e.pointerId) return; H.cy -= (e.clientX - H.drag.x) * 0.0075; H.drag.x = e.clientX; H.dragT = clock.elapsedTime; });
 ['pointerup', 'pointercancel'].forEach((n) => renderer.domElement.addEventListener(n, (e) => { if (hutan && hutan.drag && hutan.drag.id === e.pointerId) hutan.drag = null; }));
 // memilih permainan untuk tugas guru (murid boleh memilih; pilihan guru ditandai)
-function mainkan(m, b, bank, fin) { if (m === 'battle') startBattle(b, bank, fin); else if (m === 'balap') startRace(b, bank, fin); else if (m === 'petualangan') startAdventure(b, bank, fin); else if (m === 'hutan') startHutan(b, bank, fin); else startQuiz(b, bank, fin); }
+function mainkan(m, b, bank, fin) { if (m === 'battle') startBattle(b, bank, fin); else if (m === 'balap') startRace(b, bank, fin); else if (m === 'petualangan') startAdventure(b, bank, fin); else if (m === 'hutan') startRimba(b, bank, fin); else if (m === 'jelajah') startHutan(b, bank, fin); else startQuiz(b, bank, fin); }
 function pilihGame(b, bank, fin, kembali) {
-  const d = modeFor(b), K = { hutan: 'Jelajah hutan 3D bebas, temukan Batu Ilmu', petualangan: 'Lompat, panah, dan rakit di jalur petualangan', arena: 'Jelajahi pos soal sampai garis finish', battle: 'Lawan Raksasa Lupa', balap: 'Pilih jalur jawaban yang benar' };
+  const d = modeFor(b), K = { hutan: 'Jelajahi hutan bebas, cari kotak soal, hadapi pemain lain', jelajah: 'Berjalan bebas di hutan, temukan Batu Ilmu', petualangan: 'Lompat, panah, dan rakit di jalur petualangan', arena: 'Jelajahi pos soal sampai garis finish', battle: 'Lawan Raksasa Lupa', balap: 'Pilih jalur jawaban yang benar' };
   modal(`<div class="tag">${lessonTag(b)}</div><div class="big">Pilih permainanmu</div><p class="muted">Soalnya sama, cara bermainnya kamu yang pilih.</p>`, Object.keys(K).map((m) => [`${MODES[m]}${m === d ? ' <small style="display:inline">(pilihan guru)</small>' : ''}<br><small>${K[m]}</small>`, () => { closeModal(); paused = true; mainkan(m, b, bank, fin); }, 'opt left']).concat([['Kembali', kembali, 'small']]));
 }
