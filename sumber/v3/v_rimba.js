@@ -69,6 +69,37 @@ function modelKuda(C = 0x8a5a34, R = 0x2e1d14) {                            // k
   g.kaki = [[-0.22, 0.72], [0.22, 0.72], [-0.24, -0.78], [0.24, -0.78]].map(([x, z]) => { const q = new THREE.Group(); q.position.set(x, 1.05, z); const l = new THREE.Mesh(bakeGeo('kkuda' + k, (t) => { pmesh(t, pRound(0.24, 0.6, 0.28, 0.8, 12, 8), C, 0, -0.2, 0); pmesh(t, new THREE.CylinderGeometry(0.075, 0.065, 0.6, 10), C, 0, -0.66, 0); pmesh(t, new THREE.CylinderGeometry(0.09, 0.11, 0.14, 12), R, 0, -0.98, 0.02); }, true), PMAT); l.castShadow = true; q.add(l); g.add(q); return q; });
   const e = g.ekor = new THREE.Group(); e.position.set(0, 1.55, -1.04); e.add(new THREE.Mesh(bakeGeo('ekuda' + k, (t) => pmesh(t, pRound(0.17, 0.95, 0.2, 0.8, 10, 8), R, 0, -0.42, -0.06), true), PMAT)); g.add(e); return g;
 }
+function kakiHewan(g, kunci, C, R, L, r, titik) { g.kaki = titik.map(([x, z]) => { const q = new THREE.Group(); q.position.set(x, L, z); const l = new THREE.Mesh(bakeGeo('k' + kunci, (t) => { pmesh(t, pRound(r * 2.3, L * 0.52, r * 2.6, 0.8, 12, 8), C, 0, -L * 0.2, 0); pmesh(t, new THREE.CylinderGeometry(r * 0.72, r * 0.62, L * 0.55, 10), C, 0, -L * 0.62, 0); pmesh(t, pRound(r * 2, 0.13, r * 2.5, 0.7, 12, 6), R, 0, -L + 0.07, 0.02); }, true), PMAT); l.castShadow = true; q.add(l); g.add(q); return q; }); }
+function ekorHewan(g, kunci, C, y, z, p) { const e = g.ekor = new THREE.Group(); e.position.set(0, y, z); e.add(new THREE.Mesh(bakeGeo('e' + kunci, (t) => pmesh(t, pRound(0.13, p, 0.15, 0.8, 10, 8), C, 0, -p * 0.45, -0.04), true), PMAT)); g.add(e); }
+function modelUnta(C = 0xc99a5e) {
+  const g = new THREE.Group(), D = 0x8f6636, m = new THREE.Mesh(bakeGeo('unta' + C, (t) => {
+    pmesh(t, pRound(0.9, 1, 2.2, 0.82, 18, 12), C, 0, 1.85, 0); pmesh(t, pRound(0.66, 0.9, 1, 0.9, 16, 10), C, 0, 2.38, -0.1); pmesh(t, pRound(0.38, 0.5, 1, 0.8, 14, 10), C, 0, 1.85, 1.3, 1, 1, 1, -0.35); pmesh(t, pRound(0.34, 1.15, 0.42, 0.85, 14, 10), C, 0, 2.5, 1.78, 1, 1, 1, 0.12); pmesh(t, pRound(0.36, 0.36, 0.8, 0.8, 14, 10), C, 0, 3.08, 2.06, 1, 1, 1, 0.12); pmesh(t, pRound(0.28, 0.26, 0.26, 0.8, 12, 8), 0xe0bd8b, 0, 3, 2.42);
+    [-1, 1].forEach((s) => { pmesh(t, pSph(0.085, true, 10, 8), C, s * 0.19, 3.26, 1.8); pmesh(t, pSph(0.05, true, 10, 8), 0x15100d, s * 0.175, 3.14, 2.16); }); pmesh(t, pRound(0.22, 0.6, 0.16, 0.8, 10, 8), D, 0, 2.15, 1.98, 1, 1, 1, 0.1); pmesh(t, pSph(0.16, true, 12, 8), D, 0, 3.26, 1.92);
+    pmesh(t, pRound(0.98, 0.62, 1.1, 0.75, 18, 10), 0x2f6b8f, 0, 2.3, -0.1); pmesh(t, pRound(1, 0.1, 1.14, 0.75, 18, 8), 0xffd15c, 0, 2.06, -0.1); pmesh(t, pRound(0.56, 0.2, 0.72, 0.7, 14, 8), 0x6b3f24, 0, 2.86, -0.1); pmesh(t, pRound(0.48, 0.26, 0.12, 0.7, 12, 8), 0x6b3f24, 0, 2.98, -0.46);
+  }, true), PMAT); m.castShadow = true; g.add(m); kakiHewan(g, 'unta' + C, C, D, 1.5, 0.12, [[-0.26, 0.78], [0.26, 0.78], [-0.27, -0.82], [0.27, -0.82]]); ekorHewan(g, 'unta' + C, D, 2.05, -1.1, 0.8); g.duduk = 2.06; return g;
+}
+function modelKeledai(C = 0x8b8580) {
+  const g = new THREE.Group(), R = 0x3a3531, m = new THREE.Mesh(bakeGeo('keledai' + C, (t) => {
+    pmesh(t, pRound(0.7, 0.76, 1.6, 0.82, 18, 12), C, 0, 1.02, 0); pmesh(t, pRound(0.5, 0.3, 1.3, 0.8, 14, 8), 0xe8e2d8, 0, 0.72, 0); pmesh(t, pRound(0.38, 0.86, 0.48, 0.8, 14, 10), C, 0, 1.45, 0.84, 1, 1, 1, 0.5); pmesh(t, pRound(0.36, 0.38, 0.74, 0.78, 14, 10), C, 0, 1.82, 1.22, 1, 1, 1, 0.45); pmesh(t, pRound(0.31, 0.3, 0.28, 0.8, 12, 8), 0xe8e2d8, 0, 1.66, 1.54, 1, 1, 1, 0.45);
+    [-1, 1].forEach((s) => { pmesh(t, pRound(0.13, 0.62, 0.09, 0.8, 10, 8), C, s * 0.15, 2.28, 0.98, 1, 1, 1, -0.12, -s * 0.22); pmesh(t, pRound(0.07, 0.46, 0.05, 0.8, 8, 6), 0xd8b3a6, s * 0.155, 2.28, 1.025, 1, 1, 1, -0.12, -s * 0.22); pmesh(t, pSph(0.05, true, 10, 8), 0x15100d, s * 0.17, 1.88, 1.26); });
+    for (let i = 0; i < 6; i++) pmesh(t, pRound(0.1, 0.24, 0.2, 0.7, 8, 6), R, 0, 2 - i * 0.12, 0.92 - i * 0.07, 1, 1, 1, 0.5); pmesh(t, pRound(0.78, 0.56, 0.68, 0.8, 16, 8), 0x3f8f5f, 0, 1.14, -0.04); pmesh(t, pRound(0.46, 0.14, 0.58, 0.7, 14, 8), 0x6b3f24, 0, 1.42, -0.04);
+  }, true), PMAT); m.castShadow = true; g.add(m); kakiHewan(g, 'keledai' + C, C, R, 0.84, 0.095, [[-0.2, 0.58], [0.2, 0.58], [-0.21, -0.6], [0.21, -0.6]]); ekorHewan(g, 'keledai' + C, R, 1.25, -0.82, 0.7); g.duduk = 0.58; return g;
+}
+function modelAlpaka(C = 0xf3ead8) {
+  const g = new THREE.Group(), K = 0xd9c6a8, m = new THREE.Mesh(bakeGeo('alpaka' + C, (t) => {
+    pmesh(t, pRound(0.98, 0.95, 1.5, 0.9, 18, 12), C, 0, 1.22, 0); for (let i = 0; i < 14; i++) { const a = i * 2.4, z = -0.62 + (i % 7) * 0.2; pmesh(t, pSph(0.27, true, 12, 8), C, Math.sin(a) * 0.38, 1.2 + Math.cos(a) * 0.3, z); }
+    pmesh(t, pRound(0.5, 1.2, 0.5, 0.88, 16, 10), C, 0, 1.95, 0.72, 1, 1, 1, 0.12); [0, 1, 2, 3].forEach((i) => pmesh(t, pSph(0.27, true, 12, 8), C, 0, 1.55 + i * 0.3, 0.68 + i * 0.04)); pmesh(t, pRound(0.42, 0.42, 0.5, 0.85, 14, 10), C, 0, 2.58, 0.86); pmesh(t, pRound(0.26, 0.26, 0.34, 0.8, 12, 8), K, 0, 2.5, 1.14); pmesh(t, pRound(0.08, 0.05, 0.05, 0.8, 8, 6), 0x4a342a, 0, 2.56, 1.31);
+    [-1, 1].forEach((s) => { pmesh(t, pRound(0.11, 0.32, 0.08, 0.8, 10, 8), K, s * 0.15, 2.9, 0.82, 1, 1, 1, 0, -s * 0.18); pmesh(t, pSph(0.055, true, 10, 8), 0x15100d, s * 0.165, 2.64, 1.07); pmesh(t, pSph(0.15, true, 10, 8), C, s * 0.1, 2.8, 0.96); }); pmesh(t, pSph(0.19, true, 12, 8), C, 0, 2.84, 0.98);
+    pmesh(t, pRound(1.04, 0.52, 0.72, 0.8, 18, 8), 0xe0623e, 0, 1.42, -0.1); pmesh(t, pRound(1.06, 0.09, 0.76, 0.8, 18, 6), 0xffd15c, 0, 1.24, -0.1); pmesh(t, pRound(0.5, 0.14, 0.6, 0.7, 14, 8), 0x6b3f24, 0, 1.72, -0.1);
+  }, true), PMAT); m.castShadow = true; g.add(m); kakiHewan(g, 'alpaka' + C, C, 0x5a463a, 0.86, 0.11, [[-0.25, 0.5], [0.25, 0.5], [-0.25, -0.5], [0.25, -0.5]]); ekorHewan(g, 'alpaka' + C, C, 1.45, -0.72, 0.34); g.duduk = 0.9; return g;
+}
+// hewan tunggangan: nama, tanda, laju biasa, laju kencang, warna
+const TUNGGANG = [
+  { n: 'kuda', i: '🐎', v: 11, c: 15.5, lompat: 12, b: (k) => modelKuda(...[[0x8a5a34, 0x2e1d14], [0xe9e4da, 0xb9b0a2], [0x3a2c26, 0x15100d], [0xb9793f, 0xf0e0c0], [0x6f4630, 0x1d1410]][k % 5]) },
+  { n: 'unta', i: '🐪', v: 10, c: 13.5, lompat: 10, b: (k) => modelUnta([0xc99a5e, 0xdcb98a, 0xa87845][k % 3]) },
+  { n: 'keledai', i: '🫏', v: 9, c: 12, lompat: 11, b: (k) => modelKeledai([0x8b8580, 0x6f6259, 0xa8a29a][k % 3]) },
+  { n: 'alpaka', i: '🦙', v: 9.5, c: 12.5, lompat: 14.5, b: (k) => modelAlpaka([0xf3ead8, 0xb98a5e, 0x6b5142][k % 3]) },
+];
 function gerakKuda(g, v, t, ph = 0) {                                       // v: 0 diam, 1 jalan, 2 lari kencang
   const a = v > 1.4 ? 0.95 : v > 0.1 ? 0.5 : 0, w = v > 1.4 ? 13 : 7; g.kaki.forEach((k, i) => { const f = v > 1.4 ? (i < 2 ? i * 0.5 : Math.PI + (i - 2) * 0.5) : (i === 0 || i === 3 ? 0 : Math.PI); k.rotation.x += ((a ? Math.sin(t * w + f + ph) * a : 0) - k.rotation.x) * 0.5; }); g.ekor.rotation.x = v > 1.4 ? 0.9 : 0.12; g.ekor.rotation.z = Math.sin(t * 2.3 + ph) * 0.22; return v > 1.4 ? Math.abs(Math.sin(t * w / 2 + ph)) * 0.16 : 0;
 }

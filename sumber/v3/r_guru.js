@@ -13,7 +13,7 @@ function startGuruDay() {
   goOutside(0, 50, Math.PI);
   nameTag(player, state.nama, 0.5);
   setObjective('Mode Guru: silakan berkeliling. Buka <b>📋 Menu Guru</b> untuk mencoba tugas, pindah cepat, atau keperluan ke Yayasan', null, null);
-  const langsungMabar = new URLSearchParams(location.hash.slice(1)).get('mabar') === '1';
+  const langsungMabar = new URLSearchParams(location.hash.slice(1)).get('mabar') === '1'; if (new URLSearchParams(location.hash.slice(1)).get('hutan') === '1' && !guruSudah) { guruSudah = true; $('gurubtn').style.display = ''; return setTimeout(() => guruHutan(state.cls), 300); }
   if (langsungMabar) setTimeout(guruMabar, 700);
   else setTimeout(() => say([{ p: player, t: `Bismillah. Hari ini saya, ${state.nama}, berkeliling memeriksa sekolah.`, e: 'senang' }]), 900);
   $('gurubtn').style.display = '';
@@ -37,7 +37,8 @@ function doorTo(id, dz, rot) { const d = doorsOut.find((q) => q.id === id); if (
 function guruMenu() {
   if (paused && !$('modal').classList.contains('show')) return;
   modal(`<div class="tag">📋 Menu Guru · ${esc(state.nama)}</div><p class="muted">Kelas uji: <b>${esc(state.cls)}</b> · nilai percobaan tidak masuk rekap</p>`, [
-    ['⏱ Atur waktu & cek nilai Mabar', () => { closeModal(); guruPanel(); }, 'main'],
+    ['🌴 Masuk Hutan & pantau murid', () => guruHutanPilih(), 'main'],
+    ['⏱ Atur game, link, barcode & nilai', () => { closeModal(); guruPanel(); }, 'main'],
     ['👥 Mabar bersama murid', () => guruMabar(), 'main'],
     ['🔍 Cek game tugas', () => guruTugas(), 'main'],
     ['🏫 Ke kelas (amati / mengajar)', () => { closeModal(); guruGo(() => setObjective(`Ke kelas <b>${state.cls}</b>: amati kegiatan belajar atau masuk mengajar`, classDoors[state.cls], knockClass)); toast(`Ikuti panah ke kelas ${state.cls}`); }],
@@ -48,8 +49,11 @@ function guruMenu() {
     ['Tutup', closeModal, 'small'],
   ]);
 }
-function guruPanel() {                                                // kendali & nilai Hutan Terbuka / Balap Lari tanpa meninggalkan game
-  let d = $('gpanel'); if (!d) { d = document.createElement('div'); d.id = 'gpanel'; d.innerHTML = '<div><b>⏱ Waktu & nilai Mabar</b><button type="button">✕ Tutup</button></div><iframe title="Panel Guru" src="guru.html?sisip=1#hutan"></iframe>'; document.body.appendChild(d); d.querySelector('button').onclick = () => d.classList.remove('show'); } d.classList.add('show');
+let guruSudah = false;
+function guruHutan(kelas) { closeModal(); paused = true; guruGo(() => { hutanKeluar = () => { goOutside(0, 50, Math.PI); nameTag(player, state.nama, 0.5); paused = false; hud(); }; startRimba({ s: 'BA', a: 'lab', b: '', g: [''], lab: true, tunggu: true, kelas }, QBANK.BA, () => {}); }); }
+function guruHutanPilih() { modal(`<div class="tag">🌴 Hutan Terbuka</div><div class="pilih"><label>Masuk ke hutan kelas<select id="ghk">${DATA.classes.map((c) => `<option ${c === state.cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div><p class="muted">Anda bertemu murid kelas itu dan memantau nilainya.</p>`, [['▶️ Masuk & pantau', () => guruHutan($('ghk').value), 'main'], ['Kembali', () => { closeModal(); guruMenu(); }, 'small']]); }
+function guruPanel(kelas) {                                                // kendali & nilai Hutan Terbuka / Balap Lari tanpa meninggalkan game
+  let d = $('gpanel'); if (!d) { d = document.createElement('div'); d.id = 'gpanel'; d.innerHTML = '<div><b>⏱ Waktu & nilai Mabar</b><button type="button">✕ Tutup</button></div><iframe title="Panel Guru" src="guru.html?sisip=1#hutan"></iframe>'; document.body.appendChild(d); d.querySelector('button').onclick = () => d.classList.remove('show'); } const f = d.querySelector('iframe'); if (kelas && f.dataset.k !== kelas) { f.dataset.k = kelas; f.src = 'guru.html?sisip=1&k=' + encodeURIComponent(kelas) + '#hutan'; } d.classList.add('show');
 }
 function guruMabar() { closeModal(); paused = true; guruGo(() => mabarMasuk({ nama: state.nama, putri: meP(), kelas: state.cls, keluar: () => { goOutside(0, 50, Math.PI); paused = false; hud(); } })); }
 function guruGo(fn) { if (['kantin', 'ruang', 'perpus', 'room', 'masjidin'].includes(zone)) { leaveInterior(); setTimeout(fn, 650); } else fn(); }

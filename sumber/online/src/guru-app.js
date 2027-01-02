@@ -1,5 +1,6 @@
 // Panel Guru · Hari di Sekolah
 import * as XLSX from 'xlsx';
+import qrcode from 'qrcode-generator';
 import { makeBackend, pesanError, ruangHutan } from './backend.js';
 import DATA from './data.json';
 
@@ -174,6 +175,7 @@ async function tabSoal() {
   if (S.edit) return editor();
   view().innerHTML = '<p class="muted pad">Memuat paket soal…</p>';
   try { S.soal = await B.q('soal', isAdmin() ? [] : [['guruUid', '==', S.user.uid]]); } catch (e) { view().innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; return; }
+  if (S.tab !== 'soal') return;                                     // guru sudah pindah tab selagi memuat
   S.soal = S.soal.filter((d) => d.jenis !== 'materi').sort((a, b) => (b.diubahMs || 0) - (a.diubahMs || 0));
   view().innerHTML = `
     <div class="bar"><h2>Paket soal ${isAdmin() ? 'semua guru' : 'saya'}</h2><button class="btn main" id="baru">＋ Paket baru</button></div>
@@ -309,6 +311,7 @@ async function tabMateri() {
   if (S.editM) return editorMateri();
   view().innerHTML = '<p class="muted pad">Memuat materi…</p>';
   let docs; try { docs = await B.q('soal', isAdmin() ? [] : [['guruUid', '==', S.user.uid]]); } catch (e) { view().innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; return; }
+  if (S.tab !== 'materi') return;
   S.materi = docs.filter((d) => d.jenis === 'materi').sort((a, b) => (b.diubahMs || 0) - (a.diubahMs || 0));
   view().innerHTML = `
     <div class="bar"><h2>Materi perpustakaan</h2><button class="btn main" id="baruM">＋ Materi baru</button></div>
@@ -444,22 +447,22 @@ function drawNilai() {
 // =============================== HUTAN TERBUKA: guru memilih pelajaran & waktu, melihat nilai, mengakhiri ===============================
 const HT = { lepas: null, kelas: '', d: null, baris: {}, tick: 0 };
 const BAWAAN = {"BA":62,"BI":15,"Eng":15,"BIL":13,"MW":15,"MML":13,"PAI":16,"T2Q":17,"FIS":14,"KIM":14,"BIO":14,"SJ":15,"GEO":14,"EKO":13,"SOS":13,"PP":14,"TIK":14,"KKA":13,"PJOK":14,"SB":12,"PRK":11,"BK":9};   // jumlah soal bawaan game
+const bawaan = (k) => (k === 'BA' && /^XII\b/.test(HT.kelas) ? 20 : BAWAAN[k]);
 const jamS = () => (B.jamServer ? B.jamServer() : Date.now());
 const htMulai = (d) => (d.mulai && d.mulai.toMillis ? d.mulai.toMillis() : +d.mulai || jamS());
 const htAkhir = (d) => (d.menit ? htMulai(d) + d.menit * 60000 : 0);
 const htJalan = (d) => !!d && d.hutan && d.guru && d.st === 'main' && !(d.menit && jamS() > htAkhir(d));
 const htSimpan = () => { try { localStorage.setItem('hds-hutan-guru', JSON.stringify({ sid: HT.d.sid, baris: HT.baris })); } catch (e) { /* abaikan */ } };
 async function tabHutan() {
-  const ks = myKelas(); HT.kelas = ks.includes(HT.kelas) ? HT.kelas : ks[0];
-  view().innerHTML = `<div class="bar"><h2>🌴 Hutan Terbuka</h2><button class="btn small" id="htlink">🔗 Salin link murid</button></div>
-    <p class="muted">Murid masuk lewat link ini, atau dari game biasa: Lab Komputer → Hutan Terbuka. Yang sekelas bertemu di hutan yang sama.</p>
+  const ks = myKelas(), kq = new URLSearchParams(location.search).get('k'); if (kq && !HT.kelas) HT.kelas = kq; HT.kelas = ks.includes(HT.kelas) ? HT.kelas : ks[0]; if (!HT.kode) B.q('kodekelas').then((L) => { HT.kode = Object.fromEntries(L.map((x) => [x.kelas, x.id])); htGambar(); }).catch(() => {});
+  view().innerHTML = `<div class="bar"><h2>🌴 Hutan Terbuka</h2></div>
+    <p class="muted">1. Atur permainannya → 2. Bagikan link atau barcode → 3. Masuk ke hutan → 4. Tekan Mulai.</p>
     <div class="card"><label style="margin:0">Kelas<select id="htk">${ks.map((k) => `<option ${k === HT.kelas ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label></div><div id="htisi"><p class="muted pad">Memuat…</p></div><div id="htlari"></div>`;
-  $('#htlink').onclick = async () => { const t = gameUrl() + '?s=iqra&hutan'; try { await navigator.clipboard.writeText(t); toast('Link Hutan Terbuka disalin ✓'); } catch (e) { prompt('Salin link ini:', t); } };
   $('#htk').onchange = (e) => { HT.kelas = e.target.value; HT.d = null; tabHutan(); };
   if (HT.lepas) { HT.lepas(); HT.lepas = null; } HT.d = null; HT.baris = {}; HT.siap = false;
   const id = ruangHutan(HT.kelas), T = []; HT.lepas = () => { T.forEach((f) => f()); clearInterval(HT.tick); };
-  T.push(B.watch('mabar', id, (d) => { const baru = d && d.hutan && d.guru ? d : null, ganti = (baru && baru.sid) !== (HT.d && HT.d.sid); HT.d = baru; if (ganti && baru) { HT.baris = {}; HT.sejak = Date.now(); try { const x = JSON.parse(localStorage.getItem('hds-hutan-guru')); if (x && x.sid === baru.sid) HT.baris = x.baris; } catch (e) { /* kosong */ } Object.entries(HT.hadir || {}).forEach(([u, v]) => htCatat(u, v)); } if (baru && baru.st !== 'main' && !HT.tutup) HT.tutup = Date.now(); if (baru && baru.st === 'main') HT.tutup = 0; htGambar(); }, (e) => { $('#htisi').innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; }));
-  HT.hadir = {}; if (B.pantau) T.push(B.pantau('ruang-' + HT.kelas.trim().replace(/\s+/g, '-'), (u, v) => { if (v) HT.hadir[u] = v; else delete HT.hadir[u]; htCatat(u, v); }));
+  T.push(B.watch('mabar', id, (d) => { const baru = d && d.hutan && d.guru ? d : null, ganti = (baru && baru.sid) !== (HT.d && HT.d.sid), jadiMain = baru && baru.st === 'main' && (!HT.d || HT.d.st !== 'main'); HT.d = baru; if (jadiMain && !ganti) { HT.sejak = Date.now(); HT.baris = {}; } if (ganti && baru) { HT.baris = {}; HT.sejak = Date.now(); try { const x = JSON.parse(localStorage.getItem('hds-hutan-guru')); if (x && x.sid === baru.sid) HT.baris = x.baris; } catch (e) { /* kosong */ } Object.entries(HT.hadir || {}).forEach(([u, v]) => htCatat(u, v)); } if (baru && baru.st === 'selesai' && !HT.tutup) HT.tutup = Date.now(); if (baru && baru.st !== 'selesai') HT.tutup = 0; htGambar(); }, (e) => { $('#htisi').innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; }));
+  HT.hadir = {}; if (B.pantau) T.push(B.pantau('ruang-' + HT.kelas.trim().replace(/\s+/g, '-'), (u, v) => { if (v && /^guru\./.test(v.a)) return; if (v) HT.hadir[u] = v; else delete HT.hadir[u]; htCatat(u, v); }));
   const idL = 'ruang-' + HT.kelas.trim().replace(/\s+/g, '-'); T.push(B.watch('mabar', idL, (d) => {                  // Balap Lari yang sedang berjalan di kelas ini
     const el = $('#htlari'); if (!el) return; const L = ((d && d.host && d.papan) || []).filter((p) => !p.k), t = d && d.detak && d.detak.toMillis ? d.detak.toMillis() : jamS(); if (!L.length || jamS() - t > 120000) { el.innerHTML = ''; return; }
     const ke = d.fase === 'selesai' ? d.n : Math.max(0, (d.qi | 0) + (d.fase === 'hasil' ? 1 : 0));
@@ -471,7 +474,7 @@ const htSisa = (d) => { const s = d.menit ? Math.max(0, Math.ceil((htAkhir(d) - 
 // k berisi: benar*1jt + dijawab*10rb + menang*100 + kalah (dikirim game murid)
 function htCatat(u, v) {
   const d = HT.d; if (!d) return; const b = HT.baris[u]; if (!v) { if (b) b.keluar = true; return; } if (HT.tutup && Date.now() - HT.tutup > 3500) return;
-  const k = Math.round(v.k) || 0, r = { nama: v.n, hp: v.h, benar: Math.floor(k / 1e6), jawab: Math.floor(k / 1e4) % 100, menang: Math.floor(k / 100) % 100, kalah: k % 100, keluar: false };
+  const k = d.st === 'siap' ? 0 : Math.round(v.k) || 0, r = { nama: v.n, hp: v.h, benar: Math.floor(k / 1e6), jawab: Math.floor(k / 1e4) % 100, menang: Math.floor(k / 100) % 100, kalah: k % 100, keluar: false };
   if (b && r.jawab < b.jawab && (HT.tutup || Date.now() - HT.sejak > 6000)) { b.hp = r.hp; b.keluar = false; return; }                 // murid memuat ulang: nilai tidak mundur
   HT.baris[u] = r; htSimpan();
 }
@@ -484,30 +487,43 @@ function htTabel() {
   el.innerHTML = L.length ? `<div class="tbl"><table><thead><tr><th>No</th><th>Nama</th>${main ? '<th>❤️</th>' : ''}<th>Dijawab</th><th>Benar</th><th>Nilai</th><th>🏆</th><th>💔</th></tr></thead><tbody>${L.map((r, i) => `<tr><td>${i + 1}</td><td class="nm">${esc(r.nama)}${main && r.keluar ? ' <span class="muted">(keluar)</span>' : ''}</td>${main ? `<td>${r.keluar ? '–' : r.hp}</td>` : ''}<td>${r.jawab}/${d.n}</td><td>${r.benar}</td><td class="${cls(r.nilai)}"><b>${r.nilai}</b></td><td>${r.menang}</td><td>${r.kalah}</td></tr>`).join('')}</tbody></table></div><p class="muted small">Nilai = benar ÷ ${d.n} soal. 🏆 mengalahkan, 💔 kalah. Tidak memengaruhi nilai.</p>` : `<div class="empty">Belum ada murid di hutan.</div>`;
   const h = $('#hthadir'); if (h) h.textContent = Object.keys(HT.hadir).length;
 }
+// link & barcode khusus kelas ini; kode kelas ikut di dalamnya supaya nilai murid langsung tercatat
+const htLink = () => { const k = (HT.kode || {})[HT.kelas]; return gameUrl() + '?s=iqra&hutan=' + HT.kelas.trim().replace(/\s+/g, '-') + (k ? '&k=' + k : ''); };
+function htBagi() { const q = qrcode(0, 'M'); q.addData(htLink()); q.make(); return `<div class="card" style="text-align:center"><b>Bagikan ke murid ${esc(HT.kelas)}</b><div id="htqr" style="width:min(240px,64vw);margin:10px auto;background:#fff;cursor:zoom-in">${q.createSvgTag({ scalable: true, margin: 2 })}</div><p class="small" style="word-break:break-all;margin:0 0 10px"><a href="${esc(htLink())}" target="_blank" rel="noopener">${esc(htLink())}</a></p><button class="btn small main" id="htsalin">🔗 Salin link</button> <a class="btn small wa" id="htwa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Assalamu'alaikum. Ayo main Hutan Terbuka kelas ${HT.kelas}${HT.d ? ' · ' + (SUBJ[HT.d.mapel] || HT.d.mapel) : ''}. Buka link ini, tulis namamu, lalu masuk: ${htLink()}`)}">WhatsApp</a> <button class="btn small" id="htunduh">⬇️ Gambar barcode</button><p class="muted small" style="margin:10px 0 0">${(HT.kode || {})[HT.kelas] ? 'Murid cukup menulis nama. Nilainya otomatis tercatat.' : 'Kelas ini belum punya kode kelas, jadi nilai hanya tampil di halaman ini. Kode dibuat admin di tab Kode kelas.'}</p></div>`; }
+function htBagiAksi() {
+  const s = $('#htsalin'); if (!s) return; s.onclick = async () => { try { await navigator.clipboard.writeText(htLink()); toast('Link disalin ✓'); } catch (e) { prompt('Salin link ini:', htLink()); } };
+  $('#htqr').onclick = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700'; d.innerHTML = `<div style="width:min(82vw,78vh)">${$('#htqr').innerHTML}</div><span>Hutan Terbuka · ${esc(HT.kelas)}</span><small>Ketuk untuk menutup</small>`; d.onclick = () => d.remove(); document.body.appendChild(d); };
+  $('#htunduh').onclick = () => { const q = qrcode(0, 'M'); q.addData(htLink()); q.make(); const n = q.getModuleCount(), u = 20, c = document.createElement('canvas'); c.width = (n + 8) * u; c.height = (n + 8) * u + 70; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect((j + 4) * u, (i + 4) * u, u, u); x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(`Hutan Terbuka · ${HT.kelas}`, c.width / 2, c.height - 30); const a = document.createElement('a'); a.download = `Barcode_Hutan_${HT.kelas.replace(/ /g, '_')}.png`; a.href = c.toDataURL('image/png'); a.click(); };
+}
+const htMasuk = () => { const nm = S.guru.panggilan && S.guru.panggilan !== 'Admin' ? S.guru.panggilan : S.guru.nama !== 'Admin' ? S.guru.nama : '', jk = /^ustadzah/i.test(nm) || (GURUS[S.guru.nama] && GURUS[S.guru.nama].g === 'P') ? 'P' : 'L'; return gameUrl() + '?s=iqra&guru=1#n=' + encodeURIComponent(nm) + '&jk=' + jk + '&hutan=1&kelas=' + encodeURIComponent(HT.kelas); };
+const SISIP = /[?&]sisip=1/.test(location.search), htTombolMasuk = () => (SISIP ? '' : `<a class="btn main" style="width:100%;margin-bottom:10px" href="${htMasuk()}" target="_blank" rel="noopener">🎮 Masuk ke hutan & pantau</a>`);
 function htGambar() {
-  const el = $('#htisi'); if (!el) return; const d = HT.d, kelas = HT.kelas, id = ruangHutan(kelas);
+  const el = $('#htisi'); if (!el) return; if (HT.d && HT.d.st === 'siap') {                                     // sudah diatur, menunggu murid berkumpul
+    const d = HT.d, id = ruangHutan(HT.kelas); el.innerHTML = `<div class="card" style="text-align:center"><span class="chip">${esc(SUBJ[d.mapel] || d.mapel)} · ${d.n} soal · ${d.menit ? d.menit + ' menit' : 'tanpa batas waktu'}</span><p style="margin:10px 0"><b>Permainan siap.</b> Bagikan link atau barcode, tunggu murid berkumpul, lalu tekan Mulai.</p><button class="btn main" id="htgo" style="width:100%;margin-bottom:10px;font-size:17px">▶️ Mulai sekarang</button>${htTombolMasuk()}<button class="btn small" id="htbatal">Ubah pengaturan</button></div>${htBagi()}<div class="bar"><h2>Murid (<span id="hthadir">0</span> di hutan)</h2></div><div id="httbl"></div>`;
+    $('#htgo').onclick = (e) => busy(e.target, async () => { await B.upd('mabar', id, { st: 'main', mulai: B.now(), host: S.user.uid, detak: B.now() }); toast('Permainan dimulai ✓'); }); $('#htbatal').onclick = (e) => busy(e.target, () => B.upd('mabar', id, { st: 'batal', host: S.user.uid, detak: B.now() })); htBagiAksi(); return htTabel();
+  } const d = HT.d, kelas = HT.kelas, id = ruangHutan(kelas);
   if (htJalan(d)) {
-    el.innerHTML = `<div class="card" style="text-align:center"><span class="chip">${esc(SUBJ[d.mapel] || d.mapel)} · ${d.n} soal</span><div style="font-size:44px;font-weight:800;line-height:1.2" id="htjam">${htSisa(d)}</div><p class="muted" style="margin:0 0 10px">${d.menit ? 'sisa waktu' : 'sudah berjalan · tanpa batas waktu'} · dipandu ${esc(d.g)}</p>${d.menit ? '<button class="btn" id="httambah">＋ 5 menit</button> ' : ''}<button class="btn danger" id="htstop">⏹ Akhiri permainan</button></div><div class="bar"><h2>Murid (<span id="hthadir">0</span> di hutan)</h2></div><div id="httbl"></div>`;
+    el.innerHTML = `<div class="card" style="text-align:center"><span class="chip">${esc(SUBJ[d.mapel] || d.mapel)} · ${d.n} soal</span><div style="font-size:44px;font-weight:800;line-height:1.2" id="htjam">${htSisa(d)}</div><p class="muted" style="margin:0 0 10px">${d.menit ? 'sisa waktu' : 'sudah berjalan · tanpa batas waktu'} · dipandu ${esc(d.g)}</p>${d.menit ? '<button class="btn" id="httambah">＋ 5 menit</button> ' : ''}<button class="btn danger" id="htstop">⏹ Akhiri permainan</button></div>${htTombolMasuk()}<div class="bar"><h2>Murid (<span id="hthadir">0</span> di hutan)</h2></div><div id="httbl"></div>${htBagi()}`; htBagiAksi();
     $('#htstop').onclick = (e) => { if (!confirm('Akhiri permainan sekarang? Semua murid berhenti dan nilainya ditampilkan.')) return; busy(e.target, () => B.upd('mabar', id, { st: 'selesai', host: S.user.uid, detak: B.now() })); };
     const t = $('#httambah'); if (t) t.onclick = () => busy(t, async () => { await B.upd('mabar', id, { menit: d.menit + 5, host: S.user.uid, detak: B.now() }); toast('Waktu ditambah 5 menit'); }); return htTabel();
   }
-  const selesai = d && d.sid && Object.keys(HT.baris).length;
+  const selesai = d && d.sid && d.st !== 'batal' && Object.keys(HT.baris).length;
   el.innerHTML = `${selesai ? `<div class="bar"><h2>🏁 Nilai akhir · ${esc(SUBJ[d.mapel] || d.mapel)}</h2><button class="btn small main" id="htxls">⬇️ Unduh Excel</button></div><div id="httbl"></div>` : ''}
-    <div class="bar"><h2>${selesai ? 'Main lagi' : 'Mulai permainan'}</h2></div><div class="card"><label>Pelajaran<select id="htm"><option>Memuat…</option></select></label><label>Jumlah soal<select id="htn">${[5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${n === (HT.n || 10) ? 'selected' : ''}>${n} soal</option>`).join('')}</select></label>
+    <div class="bar"><h2>${selesai ? 'Main lagi' : 'Atur permainan'}</h2></div><div class="card"><label>Pelajaran<select id="htm"><option>Memuat…</option></select></label><label>Jumlah soal<select id="htn">${[5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${n === (HT.n || 10) ? 'selected' : ''}>${n} soal</option>`).join('')}</select></label>
     <label>Waktu<select id="htw">${[[0, 'Tanpa batas, saya akhiri sendiri'], [5, '5 menit'], [10, '10 menit'], [15, '15 menit'], [20, '20 menit'], [30, '30 menit'], [45, '45 menit'], [60, '60 menit'], [-1, '✏️ Ketik sendiri…']].map(([v, t]) => `<option value="${v}" ${v === (HT.w ?? 15) ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label id="htwl" style="display:none">Berapa menit?<input id="htwn" type="number" inputmode="numeric" min="1" max="180" value="${HT.wk || 12}"></label>
-    <button class="btn main" id="htmulai" style="width:100%">▶️ Mulai untuk ${esc(kelas)}</button><p class="muted small" style="margin:10px 0 0">Murid di hutan: <b id="hthadir">0</b>. Yang terlambat tetap bisa masuk dengan sisa waktu yang ada.</p></div>`;
+    <button class="btn main" id="htmulai" style="width:100%">Buat permainan ${esc(kelas)} →</button><p class="muted small" style="margin:10px 0 0">Murid di hutan: <b id="hthadir">0</b>. Setelah ini muncul link dan barcode untuk murid. Waktu baru berjalan saat Anda menekan Mulai.</p></div>`;
   { const f = () => { $('#htwl').style.display = $('#htw').value === '-1' ? '' : 'none'; }; $('#htw').onchange = f; f(); }
   if (selesai) { htTabel(); $('#htxls').onclick = () => { const L = htUrut(), wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['No', 'Nama', 'Dijawab', 'Benar', 'Jumlah soal', 'Nilai', 'Mengalahkan', 'Kalah']].concat(L.map((r, i) => [i + 1, r.nama, r.jawab, r.benar, d.n, r.nilai, r.menang, r.kalah]))); ws['!cols'] = [{ wch: 4 }, { wch: 24 }]; XLSX.utils.book_append_sheet(wb, ws, 'Hutan Terbuka'); XLSX.writeFile(wb, `Hutan_${d.mapel}_${kelas.replace(/ /g, '_')}_${new Date(htMulai(d)).toISOString().slice(0, 10)}.xlsx`); }; }
   B.q('soal', [['kelas', 'array-contains-any', [kelas, 'semua']]]).then((L) => {
     const P = {}; L.filter((x) => x.aktif !== false && x.jenis !== 'materi').forEach((x) => { if (myMapel().includes(x.mapel)) P[x.mapel] = (P[x.mapel] || []).concat(x.items || []); }); HT.soal = P; const s = $('#htm'); if (!s) return;
-    const m = myMapel().filter((k) => P[k]).concat(myMapel().filter((k) => !P[k] && BAWAAN[k])); s.innerHTML = m.map((k) => `<option value="${k}" ${k === HT.m ? 'selected' : ''}>${esc(SUBJ[k] || k)} · ${P[k] ? P[k].length + ' soal dari guru' : BAWAAN[k] + ' soal bawaan game'}</option>`).join('');
+    const m = myMapel().filter((k) => P[k]).concat(myMapel().filter((k) => !P[k] && bawaan(k))); s.innerHTML = m.map((k) => `<option value="${k}" ${k === HT.m ? 'selected' : ''}>${esc(SUBJ[k] || k)} · ${P[k] ? P[k].length + ' soal dari guru' : bawaan(k) + ' soal bawaan game'}</option>`).join('');
   }).catch((e) => toast(pesanError(e), true));
   $('#htmulai').onclick = (e) => busy(e.target, async () => {
     const mapel = $('#htm').value, n = +$('#htn').value, w = +$('#htw').value, menit = w < 0 ? Math.round(+$('#htwn').value) : w; if (w < 0 && !(menit >= 1 && menit <= 180)) return toast('Isi waktunya 1 sampai 180 menit', true); HT.wk = menit || HT.wk; if (!SUBJ[mapel]) return toast('Tunggu daftar pelajaran dimuat', true); HT.n = n; HT.w = w; HT.m = mapel;
     const S0 = (HT.soal[mapel] || []).filter((x) => String(x.q || '').trim()).map((x) => (x.t === 'bs' ? { t: 'bs', q: x.q, a: !!x.a } : { t: 'pg', q: x.q, b: x.b, s: (x.s || []).filter((y) => String(y).trim()) })); for (let i = S0.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S0[i], S0[j]] = [S0[j], S0[i]]; } const soal = S0.slice(0, n), nn = soal.length || n;
     const g = S.guru.panggilan && S.guru.panggilan !== 'Admin' ? S.guru.panggilan : S.guru.nama === 'Admin' ? 'Guru' : S.guru.nama;
-    const isi = { tetap: true, guru: true, hutan: true, papan: [], host: S.user.uid, st: 'main', sid: Date.now().toString(36), mapel, soal, n: soal.length ? nn : Math.min(n, BAWAAN[mapel] || 5), menit, g, mulai: B.now(), detak: B.now() };
-    await B.klaim('mabar', id, () => isi); toast('Permainan dimulai ✓');
+    const isi = { tetap: true, guru: true, hutan: true, papan: [], host: S.user.uid, st: 'siap', sid: Date.now().toString(36), mapel, soal, n: soal.length ? nn : Math.min(n, bawaan(mapel) || 5), menit, g, mulai: B.now(), detak: B.now() };
+    await B.klaim('mabar', id, () => isi); toast('Permainan siap. Bagikan link atau barcodenya ✓');
   });
   htTabel();
 }
@@ -517,6 +533,7 @@ const genKode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''
 async function tabKode() {
   view().innerHTML = '<p class="muted pad">Memuat kode kelas…</p>';
   let docs; try { docs = await B.q('kodekelas'); } catch (e) { view().innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; return; }
+  if (S.tab !== 'kode') return;
   S.kode = {}; docs.forEach((d) => (S.kode[d.kelas] = d.id));
   const ks = myKelas(), url = gameUrl() + '?s=iqra';
   view().innerHTML = `
@@ -537,6 +554,7 @@ async function tabKode() {
 async function tabGuru() {
   view().innerHTML = '<p class="muted pad">Memuat data guru…</p>';
   try { S.gurus = await B.q('guru'); } catch (e) { view().innerHTML = `<p class="err pad">${esc(pesanError(e))}</p>`; return; }
+  if (S.tab !== 'guru') return;
   const others = S.gurus.filter((g) => !g.admin && (g.email || '').toLowerCase() !== ADMIN);
   const wait = others.filter((g) => g.status === 'menunggu'), act = others.filter((g) => g.status !== 'menunggu');
   const card = (g) => `
