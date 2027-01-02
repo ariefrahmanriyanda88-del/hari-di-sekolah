@@ -7,7 +7,7 @@ const B = makeBackend();
 const C = window.HDS_CONFIG || {};
 const ADMIN = (C.admin || '').toLowerCase();
 const SUBJ = DATA.subjects, KELAS = DATA.classes, GURUS = DATA.gurus;
-const MODE = { auto: '🔄 Otomatis (bergantian)', arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan' };
+const MODE = { auto: '🔄 Otomatis (bergantian)', arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌲 Jelajah Hutan 3D' };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -149,7 +149,7 @@ function shell() {
   const tabs = [['soal', '📝', 'Soal'], ['materi', '📚', 'Materi'], ['nilai', '📊', 'Nilai'], ['kode', '🔑', 'Kode kelas']];
   if (isAdmin()) tabs.push(['guru', '👥', 'Guru']);
   app.innerHTML = `
-  <header><div><b>${esc(S.guru.panggilan || S.guru.nama)}</b><span>${isAdmin() ? 'Admin sekolah' : 'Guru'}${B.demo ? ' · demo' : ''}</span></div><span class="hb"><a class="btn small" id="asguru" href="#" title="Masuk ke game sebagai tokoh ustadz/ustadzah">🧑‍🏫 Masuk game sebagai guru</a><a class="btn small" href="${gameUrl()}?s=iqra" target="_blank" rel="noopener" title="Buka game seperti yang dimainkan murid">🎮 Game</a><button class="btn small" id="out">Keluar</button></span></header>
+  <header><div><b>${esc(S.guru.panggilan || S.guru.nama)}</b><span>${isAdmin() ? 'Admin sekolah' : 'Guru'}${B.demo ? ' · demo' : ''}</span></div><span class="hb"><a class="btn small main" id="mabarg" href="#" title="Buka ruang Mabar: murid masuk dengan kode dan berlomba menjawab">👥 Mabar</a><a class="btn small" id="asguru" href="#" title="Masuk ke game sebagai tokoh ustadz/ustadzah">🧑‍🏫 Masuk game sebagai guru</a><a class="btn small" href="${gameUrl()}?s=iqra" target="_blank" rel="noopener" title="Buka game seperti yang dimainkan murid">🎮 Game</a><button class="btn small" id="out">Keluar</button></span></header>
   <nav>${tabs.map(([k, i, t]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}"><i>${i}</i>${t}<em id="badge-${k}"></em></button>`).join('')}</nav>
   <main id="view"></main>`;
   $('#out').onclick = () => { S.guru = null; B.logout(); };
@@ -157,8 +157,9 @@ function shell() {
     e.preventDefault();
     const nm = S.guru.panggilan && S.guru.panggilan !== 'Admin' ? S.guru.panggilan : (S.guru.nama !== 'Admin' ? S.guru.nama : '');
     const jk = /^ustadzah/i.test(nm) || (GURUS[S.guru.nama] && GURUS[S.guru.nama].g === 'P') ? 'P' : 'L';
-    window.open(gameUrl() + '?s=iqra&guru=1#n=' + encodeURIComponent(nm) + '&jk=' + jk, '_blank');
+    window.open(gameUrl() + '?s=iqra&guru=1#n=' + encodeURIComponent(nm) + '&jk=' + jk + (e.currentTarget.id === 'mabarg' ? '&mabar=1' : ''), '_blank');
   };
+  $('#mabarg').onclick = $('#asguru').onclick;
   $$('nav button').forEach((b) => (b.onclick = () => { S.tab = b.dataset.t; S.edit = null; S.editM = null; shell(); }));
   ({ soal: tabSoal, materi: tabMateri, nilai: tabNilai, kode: tabKode, guru: tabGuru })[S.tab]();
   if (isAdmin()) B.q('guru', [['status', '==', 'menunggu']]).then((g) => { const el = $('#badge-guru'); g = g.filter((x) => (x.email || '').toLowerCase() !== ADMIN); if (el) el.textContent = g.length || ''; }).catch(() => {});
@@ -376,7 +377,7 @@ function editorMateri() {
 
 // =============================== NILAI ===============================
 const fmtTgl = (ms) => (ms ? new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-');
-const GAME = { arena: '🗺️ Arena', battle: '⚔️ Battle', naga: '🐉 Naga', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', pesawat: '✈️ Pesawat' };
+const GAME = { arena: '🗺️ Arena', battle: '⚔️ Battle', naga: '🐉 Naga', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌲 Hutan', mabar: '👥 Mabar', pesawat: '✈️ Pesawat' };
 function tabNilai() {
   const F = S.filt; const ks = myKelas();
   F.kelas = F.kelas && ks.includes(F.kelas) ? F.kelas : ks[0]; F.mapel = F.mapel || ''; F.jenis = F.jenis || 'tugas'; F.hari = F.hari ?? 30;
@@ -385,7 +386,7 @@ function tabNilai() {
     <div class="card filt">
       <label>Kelas<select id="fk">${ks.map((k) => `<option ${k === F.kelas ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
       <label>Mapel<select id="fm"><option value="">Semua mapel${isAdmin() ? '' : ' saya'}</option>${myMapel().map((k) => `<option value="${k}" ${k === F.mapel ? 'selected' : ''}>${esc(SUBJ[k])}</option>`).join('')}</select></label>
-      <label>Jenis<select id="fj"><option value="tugas" ${F.jenis === 'tugas' ? 'selected' : ''}>Tugas di kelas</option><option value="latihan" ${F.jenis === 'latihan' ? 'selected' : ''}>Latihan Lab Komputer</option><option value="" ${!F.jenis ? 'selected' : ''}>Semua</option></select></label>
+      <label>Jenis<select id="fj"><option value="tugas" ${F.jenis === 'tugas' ? 'selected' : ''}>Tugas di kelas</option><option value="latihan" ${F.jenis === 'latihan' ? 'selected' : ''}>Latihan Lab Komputer</option><option value="mabar" ${F.jenis === 'mabar' ? 'selected' : ''}>Mabar</option><option value="" ${!F.jenis ? 'selected' : ''}>Semua</option></select></label>
       <label>Periode<select id="fh">${[[1, 'Hari ini'], [7, '7 hari'], [30, '30 hari'], [0, 'Semua']].map(([v, t]) => `<option value="${v}" ${+F.hari === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <button class="btn main" id="tampil">Tampilkan</button>
     </div>

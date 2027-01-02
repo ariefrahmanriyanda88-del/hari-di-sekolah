@@ -12,6 +12,7 @@ const LAND = () => innerWidth > innerHeight && matchMedia('(pointer:coarse)').ma
 cv.addEventListener('pointerdown', (e) => {
   if (paused) return;
   if (LAND() && e.clientX > innerWidth * 0.5) return;        // mendatar: setengah kiri untuk jempol kiri (berjalan)
+  if (zone === 'hutan' && joy.active) return;                // jari kedua memutar pandangan
   document.body.classList.add('joying');
   joy.active = true; joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.dx = joy.dy = 0;
   jb.style.left = e.clientX + 'px'; jb.style.top = e.clientY + 'px'; jb.classList.add('show'); jk.style.transform = 'translate(-50%,-50%)';
@@ -96,8 +97,8 @@ function tunePerf(now) {
 }
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  updateNPCs(dt); updateAuto(dt); updateRoom(t); updateDoorMarks(t); updateAcara(dt); updateQuiz(dt); updateFly(dt); updateKantin(t); updateBattle(dt, t); updateRace(dt); updateAdv(dt); updateSports(dt); checkBreakBell(); updateHome(t); updateSideJamaah(t); updateLate(dt); updateUpacara(dt);
-  { const qg = ['tualang', 'balap', 'pesawat', 'kuis'].includes(zone); if (qg !== loop.qg) { loop.qg = qg; document.body.classList.toggle('qgame', qg); if (!qg) $('qbanner').classList.remove('mini'); } }
+  updateNPCs(dt); updateAuto(dt); updateRoom(t); updateDoorMarks(t); updateAcara(dt); updateQuiz(dt); updateFly(dt); updateKantin(t); updateBattle(dt, t); updateRace(dt); updateAdv(dt); updateHutan(dt); updateMabar(dt); updateSports(dt); checkBreakBell(); updateHome(t); updateSideJamaah(t); updateLate(dt); updateUpacara(dt);
+  { const qg = ['tualang', 'hutan', 'balap', 'pesawat', 'kuis'].includes(zone); if (qg !== loop.qg) { loop.qg = qg; document.body.classList.toggle('qgame', qg); if (!qg) $('qbanner').classList.remove('mini'); } }
   updateFootball(dt, mainAktif());
   const animating = updateAnim(player, dt);
   if (player.busy > 0) player.busy -= dt;
@@ -151,7 +152,7 @@ function loop() {
   else if (zone === 'kelas') { camera.position.lerp(classCam, 1 - Math.pow(0.01, dt)); camera.lookAt(classLook); }
   else if (zone === 'rumah') { camera.position.lerp(homeCam, 1 - Math.pow(0.01, dt)); camera.lookAt(homeLook); }
   else if (zone === 'masjid') { camera.position.lerp(msCam, 1 - Math.pow(0.01, dt)); camera.lookAt(msLook); }
-  else if (['pesawat', 'battle', 'balap', 'tualang', 'upacara', 'acara'].includes(zone)) { /* kamera diatur oleh mode game masing-masing */ }
+  else if (['pesawat', 'battle', 'balap', 'tualang', 'hutan', 'mabar', 'upacara', 'acara'].includes(zone)) { /* kamera diatur oleh mode game masing-masing */ }
   else {
     const off = zone === 'luar' ? tmp.copy(CAM_OFF).multiplyScalar(player.busy > 0 ? 0.42 : 1) : zone === 'kuis' ? tmp.copy(quizCam()) : tmp.copy(intOff());
     off.add(player.position);
@@ -162,7 +163,7 @@ function loop() {
   updateDoors(dt, player); updateBubbles(); updateTags(); updateMatch(dt); updateEsa(dt); updateIstirahat(dt); updateTraffic(dt); updateWudhuCrowd(dt);
   const mvWant = zone === 'luar' && !paused && !riding && !player.sitting;
   if (mvWant !== mvShown) { mvShown = mvWant; $('mv').classList.toggle('show', mvWant); if (!mvWant && player.position.y > 0) { player.position.y = 0; jumpV = 0; } }
-  frameN++; if (frameN % 2 === 0) { followShadow(player.position); renderer.shadowMap.needsUpdate = true; }
+  frameN++; if (frameN % 2 === 0) { followShadow(zone === 'hutan' && hutan ? { x: HTN.x + hutan.p.x, z: HTN.z + hutan.p.z, jauh: 1 } : zone === 'mabar' ? mabarBayang() : player.position); renderer.shadowMap.needsUpdate = true; }
   tunePerf(clock.getElapsedTime ? performance.now() : 0);
   if (window.__view) { const q = window.__view; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }
   renderer.render(scene, camera);
@@ -223,6 +224,16 @@ if (GURU) {                                                         // layar awa
   $('gurubtn').onclick = () => guruMenu();
 }
 let onlineDone = '';
+const MABAR_KODE = (new URLSearchParams(location.search).get('mabar') || '').replace(/\D/g, '').slice(0, 6);
+if (MABAR_KODE) $('mabarbtn').innerHTML = `👥 Gabung Mabar · kode ${MABAR_KODE}`;
+if (GURU) $('mabarbtn').style.display = 'none';
+$('mabarbtn').onclick = async () => {                                // langsung mabar dari layar awal (tanpa mengubah permainan yang tersimpan)
+  const nm = $('nama').value.trim(), btn = $('mabarbtn'); if (!nm) { $('nama').classList.add('err'); $('nama').focus(); return; }
+  const kode = $('kode').value.trim().toUpperCase().replace(/\s/g, ''), key = kode + '|' + sel.value + '|' + nm;
+  if (window.HDS && !SCHOOL.demo && kode && onlineDone !== key) { const t = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳ Menghubungkan…'; try { const r = await window.HDS.masukMurid(nm, sel.value, kode); Object.assign(QBANK, r.bank); ONLINE_MODE = r.mode; ONLINE_GURU = r.guru || {}; addOnlineBooks(r.books); onlineDone = key; } catch (e) { $('kodeerr').textContent = e.message || String(e); btn.disabled = false; btn.innerHTML = t; return; } btn.disabled = false; btn.innerHTML = t; }
+  Audio.start(); $('start').classList.add('hide');
+  mabarMasuk({ nama: nm, putri: isPutri(sel.value), kelas: sel.value, kode: MABAR_KODE, keluar: () => { goOutside(0, 63, Math.PI); paused = true; hud(); $('start').classList.remove('hide'); } });
+};
 $('startbtn').onclick = async () => {
   const nm = $('nama').value.trim();
   if (!nm) { $('nama').classList.add('err'); $('nama').focus(); return; }

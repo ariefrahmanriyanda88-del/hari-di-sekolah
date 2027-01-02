@@ -17,7 +17,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.mapel is string && d.kelas is list && d.kelas.size() > 0 && d.kelas.size() <= 40
         && d.items is list && d.items.size() <= 100
-        && d.mode in ['auto', 'arena', 'battle', 'balap'];
+        && d.mode in ['auto', 'arena', 'battle', 'balap', 'petualangan', 'hutan'];
     }
 
     // ---- data guru ----
@@ -54,6 +54,38 @@ service cloud.firestore {
       allow list: if isAdmin() || isGuru();
       allow create, update: if isAdmin() && request.resource.data.kelas is string;
       allow delete: if isAdmin();
+    }
+
+    // ---- mabar: ruang main bersama. Dibuat guru aktif atau murid yang punya kode kelas ----
+    match /mabar/{kode} {
+      function ruang() { return get(/databases/$(database)/documents/mabar/$(kode)).data; }
+      allow get: if signedIn();
+      allow create: if signedIn() && kode.matches('[0-9]{6}')
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.fase == 'lobi'
+        && (isAdmin() || isGuru()
+            || (request.resource.data.guru == false && request.resource.data.kk is string && request.resource.data.kk.size() > 0
+                && exists(/databases/$(database)/documents/kodekelas/$(request.resource.data.kk))));
+      allow update: if signedIn() && resource.data.host == request.auth.uid
+        && request.resource.data.host == resource.data.host
+        && request.resource.data.guru == resource.data.guru;
+      allow delete: if isAdmin() || (signedIn() && resource.data.host == request.auth.uid);
+
+      match /pemain/{uid} {
+        function rapi() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['nama', 'putri', 'av', 'qi', 'j', 'ms'])
+            && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 20
+            && d.putri is bool && d.av is string && d.av.size() <= 40
+            && d.qi is int && d.j is int && d.ms is int;
+        }
+        allow get, list: if signedIn();
+        allow create: if signedIn() && request.auth.uid == uid && rapi()
+          && exists(/databases/$(database)/documents/mabar/$(kode));
+        allow update: if signedIn() && request.auth.uid == uid && rapi()
+          && request.resource.data.nama == resource.data.nama;
+        allow delete: if signedIn() && (request.auth.uid == uid || isAdmin() || ruang().host == request.auth.uid);
+      }
     }
 
     // ---- nilai: dikirim game murid, dibaca guru kelasnya ----

@@ -27,6 +27,7 @@ function toBank(items) {
   }).filter((x) => x.q && (x.t === 'ox' || x.o.length >= 2));
 }
 
+const mabarError = (e) => (!e.code ? e.message : e.code === 'permission-denied' ? 'Mabar belum diizinkan di server. Admin perlu memasang aturan terbaru di Firebase.' : pesanError(e));
 const HDS = {
   aktif: false, demo: B.demo, murid: null,
   async masukMurid(nama, kelas, kode) {
@@ -72,6 +73,36 @@ const HDS = {
     });
     this.aktif = false;
     return { bank, mode, guru, books, mapel: Object.keys(bank) };
+  },
+  // ---------- Mabar: ruang bermain bersama (kode 6 angka) ----------
+  mabar: {
+    async buat(R) {
+      try {
+        if (B.ready) await B.ready(); const uid = B.user() ? B.user().uid : await B.anon(); let kode = '';
+        for (let i = 0; i < 5; i++) { kode = String(Math.floor(100000 + Math.random() * 900000)); if (!(await B.get('mabar', kode))) break; }
+        const kk = HDS.murid ? HDS.murid.kode : '';
+        await B.set('mabar', kode, { ...R, host: uid, kk, ms: Date.now(), waktu: B.now() });       // kode kelas hanya untuk pemeriksaan, langsung dihapus
+        await B.upd('mabar', kode, { kk: B.hapusField() });
+        return { kode, uid };
+      } catch (e) { throw new Error(mabarError(e)); }
+    },
+    async gabung(kode, p) {
+      try {
+        if (B.ready) await B.ready(); const uid = B.user() ? B.user().uid : await B.anon(), r = await B.get('mabar', kode);
+        if (!r) throw new Error('Ruang tidak ditemukan. Periksa lagi kodenya.');
+        if (r.fase === 'selesai') throw new Error('Permainan di ruang ini sudah selesai.');
+        if (r.host === uid) throw new Error('Kamu pembuka ruang ini di perangkat yang sama. Gabung dari HP lain.');
+        await B.set(`mabar/${kode}/pemain`, uid, { nama: p.nama, putri: p.putri, av: p.av, qi: -1, j: -1, ms: 0 });
+        return { uid, jk: r.jk };
+      } catch (e) { throw new Error(mabarError(e)); }
+    },
+    dengar: (kode, cb, er) => B.watch('mabar', kode, cb, er),
+    dengarPemain: (kode, cb, er) => B.watchCol(`mabar/${kode}/pemain`, cb, er),
+    ubah: (kode, d) => B.upd('mabar', kode, d),
+    jawab: (kode, d) => B.upd(`mabar/${kode}/pemain`, B.user().uid, d),
+    keluar: (kode) => B.del(`mabar/${kode}/pemain`, B.user().uid),
+    keluarkan: (kode, uid) => B.del(`mabar/${kode}/pemain`, uid),
+    async tutup(kode, ids) { await Promise.all(ids.map((u) => B.del(`mabar/${kode}/pemain`, u).catch(() => {}))); await B.del('mabar', kode); },
   },
   kirimNilai(o) {
     if (!this.aktif) return Promise.resolve(false);

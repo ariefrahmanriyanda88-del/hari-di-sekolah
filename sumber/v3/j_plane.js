@@ -27,6 +27,7 @@ function makePlane() {
 const flyer = makePlane(); flyer.visible = false; pg.add(flyer);
 let labReturn = false;
 const LAB_GAMES = [
+  ['hutan', '🌲 Jelajah Hutan 3D', 'Berjalan bebas di hutan, temukan Batu Ilmu dan jawab soalnya'],
   ['pesawat', '✈️ Pesawat Ilmu', 'Terbang melewati cincin jawaban yang benar'],
   ['battle', '⚔️ Battle Raksasa Lupa', 'Serang monster dengan jawaban yang benar'],
   ['naga', '🐉 Petualangan Naga (fantasi)', 'Duel sihir melawan Naga Penjaga Ilmu'],
@@ -36,7 +37,7 @@ const LAB_GAMES = [
 ];
 function openLab() {
   modal(`<div class="tag">Lab Komputer</div><div class="big">🎮 Arcade Edukasi</div><p class="muted">Pilih permainan, lalu pilih mapel yang ingin dilatih.</p>`,
-    LAB_GAMES.map(([id, t, d]) => [`${t}<br><small>${d}</small>`, () => labMapel(id), 'opt left']).concat([['Keluar', closeModal, 'small']]));
+    [['👥 Mabar · main bersama<br><small>Cepat-cepatan menjawab lewat kode ruang, atau lawan komputer</small>', () => { closeModal(); paused = true; mabarMasuk({ nama: state.nama || 'Siswa', putri: meP(), kelas: state.cls, keluar: backToLab }); }, 'opt left']].concat(LAB_GAMES.map(([id, t, d]) => [`${t}<br><small>${d}</small>`, () => labMapel(id), 'opt left'])).concat([['Keluar', closeModal, 'small']]));
 }
 function labMapel(game) {
   const codes = Object.keys(QBANK).filter((k) => QBANK[k].length >= 3);
@@ -52,6 +53,7 @@ function startLabGame(game, code) {
   else if (game === 'naga') startBattle(lesson, bank, done, 'naga');
   else if (game === 'balap') startRace(lesson, bank, done);
   else if (game === 'petualangan') startAdventure(lesson, bank, done);
+  else if (game === 'hutan') startHutan(lesson, bank, done);
   else startQuiz(lesson, bank, done);
 }
 function backToLab() {

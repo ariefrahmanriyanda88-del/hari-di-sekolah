@@ -13,7 +13,9 @@ function startGuruDay() {
   goOutside(0, 50, Math.PI);
   nameTag(player, state.nama, 0.5);
   setObjective('Mode Guru: silakan berkeliling. Buka <b>📋 Menu Guru</b> untuk mencoba tugas, pindah cepat, atau keperluan ke Yayasan', null, null);
-  setTimeout(() => say([{ p: player, t: `Bismillah. Hari ini saya, ${state.nama}, berkeliling memeriksa sekolah.`, e: 'senang' }]), 900);
+  const langsungMabar = new URLSearchParams(location.hash.slice(1)).get('mabar') === '1';
+  if (langsungMabar) setTimeout(guruMabar, 700);
+  else setTimeout(() => say([{ p: player, t: `Bismillah. Hari ini saya, ${state.nama}, berkeliling memeriksa sekolah.`, e: 'senang' }]), 900);
   $('gurubtn').style.display = '';
 }
 const GURU_PLACES = [
@@ -35,6 +37,7 @@ function doorTo(id, dz, rot) { const d = doorsOut.find((q) => q.id === id); if (
 function guruMenu() {
   if (paused && !$('modal').classList.contains('show')) return;
   modal(`<div class="tag">📋 Menu Guru · ${esc(state.nama)}</div><p class="muted">Kelas uji: <b>${esc(state.cls)}</b> · nilai percobaan tidak masuk rekap</p>`, [
+    ['👥 Mabar bersama murid', () => guruMabar(), 'main'],
     ['🔍 Cek game tugas', () => guruTugas(), 'main'],
     ['🏫 Ke kelas (amati / mengajar)', () => { closeModal(); guruGo(() => setObjective(`Ke kelas <b>${state.cls}</b>: amati kegiatan belajar atau masuk mengajar`, classDoors[state.cls], knockClass)); toast(`Ikuti panah ke kelas ${state.cls}`); }],
     ['🗺️ Pindah cepat', () => guruPindah()],
@@ -44,6 +47,7 @@ function guruMenu() {
     ['Tutup', closeModal, 'small'],
   ]);
 }
+function guruMabar() { closeModal(); paused = true; guruGo(() => mabarMasuk({ nama: state.nama, putri: meP(), kelas: state.cls, keluar: () => { goOutside(0, 50, Math.PI); paused = false; hud(); } })); }
 function guruGo(fn) { if (['kantin', 'ruang', 'perpus', 'room', 'masjidin'].includes(zone)) { leaveInterior(); setTimeout(fn, 650); } else fn(); }
 function guruTugas() {
   const seen = new Set(), list = [];
@@ -62,6 +66,7 @@ function guruPlay(b) {
     ['⚔️ Battle', () => { closeModal(); paused = true; guruGo(() => startBattle(b, bank, back)); }, 'main'],
     ['🏎️ Balap', () => { closeModal(); paused = true; guruGo(() => startRace(b, bank, back)); }, 'main'],
     ['🌳 Petualangan', () => { closeModal(); paused = true; guruGo(() => startAdventure(b, bank, back)); }, 'main'],
+    ['🌲 Jelajah Hutan 3D', () => { closeModal(); paused = true; guruGo(() => startHutan(b, bank, back)); }, 'main'],
     ['Kembali', guruTugas, 'small'],
   ]);
 }

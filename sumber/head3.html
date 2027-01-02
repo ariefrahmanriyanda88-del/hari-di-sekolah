@@ -197,14 +197,16 @@
   body.qgame #qbanner.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
   body.qgame #qbanner::after{content:'▴ ketuk untuk perkecil';display:block;font-size:9px;font-weight:700;color:#9a8a6a;margin-top:1px}
   body.qgame #qbanner.mini::after{content:'▾ ketuk untuk lihat pilihan';display:inline;margin-left:6px}
-  body.tualang #ctl button{min-width:92px}
+  body.tualang #ctl button,body.hutan #ctl button{min-width:92px}
+  #hmap{position:fixed;right:10px;top:calc(50px + env(safe-area-inset-top));width:96px;height:96px;border-radius:50%;border:3px solid #2b2b2b;box-shadow:0 3px 0 #2b2b2b;display:none;background:#8fc46a}body.hutan #hmap{display:block}@media (orientation:portrait){#hmap{top:auto;bottom:146px;width:84px;height:84px}}body.hutan #cam{display:none!important}
   @media (orientation:landscape) and (max-height:620px){
     body.qgame #qbanner{top:8px;left:max(10px,env(safe-area-inset-left));transform:none;width:min(40vw,360px);font-size:12px;padding:4px 8px}
     body.qgame #qbanner .lanes span{font-size:11px}
     body.qgame #qbanner .hint{display:none}
     body.qgame #qhud{top:auto;bottom:max(8px,env(safe-area-inset-bottom));font-size:12px;padding:4px 12px}
-    body.tualang #ctl{bottom:18px}
-    body.tualang #ctl button{min-width:104px!important;height:52px!important}
+    body.hutan #qhud{top:8px!important;bottom:auto!important;left:calc(max(10px,env(safe-area-inset-left)) + min(40vw,360px) + 8px);transform:none;font-size:11.5px!important;padding:4px 10px}
+    body.tualang #ctl,body.hutan #ctl{bottom:18px}#hmap{top:52px;right:max(14px,env(safe-area-inset-right));width:88px;height:88px}
+    body.tualang #ctl button,body.hutan #ctl button{min-width:104px!important;height:52px!important}
   }
   .doa b{display:block;font-size:13px;color:#e0623e;margin-bottom:4px}
   .doa small{display:block;color:#666;font-size:12.5px;margin-top:6px;line-height:1.4}
@@ -253,6 +255,36 @@
     #score{top:40px;font-size:14px}
     #gurubtn{left:auto;right:158px;top:48px;bottom:auto;font-size:12px;padding:5px 10px}
   }
+  /* ---------- Mabar ---------- */
+  #mb{position:fixed;inset:0;display:none;pointer-events:none;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:20;gap:8px}
+  #mb.show{display:flex}#mb.menu{justify-content:flex-end}
+  #mb>*{pointer-events:auto;width:min(720px,100%)}
+  body.mabar #top,body.mabar #obj,body.mabar #skipbtn,body.mabar #gurubtn,body.mabar #mv,body.mabar #cam,body.mabar #loc,body.mabar #talk,body.mabar #joyhint,body.mabar #fsbtn,body.mabar #musbtn,body.mabar #mute{display:none!important}
+  .ntag.aku{background:#ffd84d}
+  .mbk,.mbt,.mbbw{background:#fffaf0;border:3px solid #2b2b2b;border-radius:18px;box-shadow:0 4px 0 #2b2b2b;padding:12px 14px;text-align:center}
+  #mb>.mbk{width:min(430px,100%);display:grid;gap:9px;max-height:100%;overflow:auto;touch-action:pan-y}#mb .mbk>.tag{justify-self:center;margin:0}
+  .mbbw{display:grid;gap:8px;max-height:60vh;overflow:auto;touch-action:pan-y}#mb.soal .mbbw{background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+  #mb h2{margin:0;font-size:21px}#mb p{margin:0;font-size:14.5px;line-height:1.4}
+  .mbb{font:900 16px Nunito,system-ui,sans-serif;border:3px solid #2b2b2b;border-radius:14px;padding:11px 12px;background:#fff;box-shadow:0 4px 0 #2b2b2b;color:#222;cursor:pointer}.mbb.main{background:#3d8f45;color:#fff}.mbb.kecil{font-size:13.5px;padding:7px 12px;background:#eee}.mbb:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2b2b}.mbb:disabled{opacity:.6}
+  .mbr{display:flex;gap:8px;flex-wrap:wrap}.mbr>*{flex:1}
+  .mbc{font:800 14.5px Nunito,sans-serif;border:2px solid #2b2b2b;border-radius:10px;background:#fff;padding:9px 4px;color:#222;cursor:pointer}.mbc.on{background:#ffd84d}
+  #mb label{text-align:left;font-weight:800;font-size:13.5px}#mb select,#mb input{display:block;width:100%;margin-top:4px;font:800 16px Nunito,sans-serif;padding:10px;border:3px solid #2b2b2b;border-radius:12px;background:#fff;color:#222}#mbkode{text-align:center;font-size:30px!important;letter-spacing:.25em;user-select:text;-webkit-user-select:text}
+  .mberr{color:#b3261e;font-weight:800;font-size:13.5px;min-height:18px}
+  .kode{font-size:clamp(34px,9vw,54px);font-weight:900;letter-spacing:.08em;line-height:1.1}
+  .orang{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:24vh;overflow:auto}.orang button{font:800 14px Nunito,sans-serif;background:#e8f4ec;border:2px solid #2b2b2b;border-radius:999px;padding:4px 12px;color:#222}.orang .aku{background:#ffd84d}.orang .hapus{background:#f6c4bb}
+  .mbinfo{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px}.mbinfo span{flex:1;text-align:left}.mbinfo span:last-child{text-align:right}#mbjam{font-size:22px;background:#2b2b2b;color:#fff;border-radius:999px;min-width:46px;padding:1px 10px}#mbjam.gawat{background:#c0392b}
+  .mbx{font:900 13px Nunito,sans-serif;border:2px solid #2b2b2b;border-radius:9px;background:#fff;padding:3px 8px;color:#222}
+  .mbq{font-weight:900;font-size:clamp(17px,4.6vw,24px);line-height:1.35;margin:6px 0;max-height:26vh;overflow:auto}.mbq.panjang{font-size:clamp(14px,3.8vw,18px)}
+  .jw{display:grid;grid-template-columns:1fr 1fr;gap:9px}.jwb{display:flex;align-items:center;gap:9px;min-height:66px;border:3px solid #2b2b2b;border-radius:16px;box-shadow:0 4px 0 #2b2b2b;color:#fff;font:900 16px/1.25 Nunito,sans-serif;padding:8px 12px;text-align:left;cursor:pointer;transition:opacity .2s}.jwb i{font-style:normal;font-size:20px;flex:none}.jwb span{overflow-wrap:anywhere}
+  #mb.baca .jwb{opacity:.45}#mb.sudah .jwb{opacity:.35}#mb.sudah .jwb.pilih{opacity:1;outline:4px solid #fff}
+  .mbh{font-weight:900;font-size:21px}.mbh.ok{color:#23794a}.mbh.no{color:#b3261e}.kj{font-weight:800;font-size:16px;margin-top:2px}.dist{display:flex;gap:6px;margin-top:8px}.dist span{flex:1;color:#fff;border-radius:9px;font-weight:900;padding:5px}
+  .rank.pr{margin:0;background:#fff}.rank.pr u{text-decoration:none;color:#23794a}#mb .rev{max-height:22vh}
+  @media (orientation:landscape) and (max-height:620px){
+    #mb{padding-top:6px;padding-bottom:8px;gap:6px}#mb>.mbk{max-height:98vh;padding:9px 14px;gap:6px;width:min(46vw,410px)}#mb.menu{align-items:flex-end;justify-content:center}#mb h2{font-size:17px}.mbb{padding:7px 10px;font-size:14.5px}#mb select,#mb input{padding:6px;font-size:14px}.mbc{padding:5px 3px}
+    .mbt{padding:6px 12px}.mbq{margin:3px 0;font-size:17px;max-height:24vh}.mbq.panjang{font-size:14px}.jwb{min-height:46px;font-size:14px;padding:5px 10px}#mb.soal .mbt{width:min(640px,100%)}
+    #mb.hasil,#mb.akhir{align-items:flex-end;justify-content:center}#mb.hasil>*,#mb.akhir>*{width:min(44vw,360px)}#mb.hasil .rank div,#mb.akhir .rank div{padding:4px 9px;font-size:13px}.mbh{font-size:17px}.kj{font-size:14px}.kode{font-size:32px}.orang{max-height:20vh}
+    #mb.lobi{align-items:flex-end;justify-content:center}#mb.lobi>*{width:min(44vw,380px)}
+  }
 body.tanding #obj,body.tanding #skipbtn,body.tanding #loc{display:none!important}
 </style>
 </head>
@@ -269,6 +301,8 @@ body.tanding #obj,body.tanding #skipbtn,body.tanding #loc{display:none!important
 <div id="toast"></div>
 <div id="qbanner"></div>
 <div id="qhud"></div>
+<canvas id="hmap" width="220" height="220" aria-label="Peta hutan"></canvas>
+<div id="mb"></div>
 <div id="ctl"></div>
 <button id="musbtn" type="button" aria-label="Ganti musik latar">🎵</button>
 <div id="joyhint" aria-hidden="true"><i></i></div>
@@ -304,7 +338,7 @@ body.tanding #obj,body.tanding #skipbtn,body.tanding #loc{display:none!important
     <li>Area putra (barat) dan putri (timur) terpisah</li><li>Dekati guru, teman sejenis, atau Pak Satpam lalu ketuk <b>💬 Sapa</b>. Siswa putra dan putri tidak saling bercakap</li>
     <li>Masuk kelas, ikuti pelajaran, sholat, pulang, lalu tidur untuk menyimpan</li>
   </ul>
-  <div class="btns"><button class="sbtn main" id="startbtn" type="button">Mulai</button><button class="sbtn small" id="resetbtn" type="button">Ulang dari Hari 1</button></div>
+  <div class="btns"><button class="sbtn main" id="startbtn" type="button">Mulai</button><button class="sbtn" id="mabarbtn" type="button">👥 Mabar: main bersama teman</button><button class="sbtn small" id="resetbtn" type="button">Ulang dari Hari 1</button></div>
   <a id="gurulink" href="guru.html" style="display:none;margin-top:10px;text-align:center;font-size:13px;color:#2f6f5e;font-weight:600">👩‍🏫 Untuk guru: buka Panel Guru</a>
 </div></div>
 <script>

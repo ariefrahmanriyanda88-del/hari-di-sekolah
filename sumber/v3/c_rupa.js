@@ -222,7 +222,7 @@ function flushStatic() {
 // bayangan hanya dihitung di sekitar pemain: lebih tajam dan jauh lebih ringan
 let shR = 0;
 function followShadow(p) {
-  const out = Math.abs(p.x) < 200 && Math.abs(p.z) < 160, r = camIdx === 3 ? 115 : camIdx === 2 ? 72 : 46, s = sun.shadow.camera;
+  const out = p.jauh || (Math.abs(p.x) < 200 && Math.abs(p.z) < 160), r = camIdx === 3 ? 115 : camIdx === 2 ? 72 : 46, s = sun.shadow.camera;
   if (r !== shR) { shR = r; Object.assign(s, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 260 }); s.updateProjectionMatrix(); }
   const g = r / 256, x = out ? Math.round(p.x / g) * g : 0, z = out ? Math.round((p.z - 6) / g) * g : 0;
   sun.target.position.set(x, 0, z); sun.position.set(x - 45, 78, z + 58); sun.target.updateMatrixWorld();

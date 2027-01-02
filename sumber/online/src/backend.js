@@ -5,7 +5,7 @@ import {
   sendEmailVerification, sendPasswordResetEmail, signInAnonymously,
 } from 'firebase/auth';
 import {
-  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp,
+  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, onSnapshot, deleteField,
 } from 'firebase/firestore';
 
 const norm = (o) => { for (const k in o) if (o[k] && typeof o[k].toMillis === 'function') o[k] = o[k].toMillis(); return o; };
@@ -37,6 +37,9 @@ function makeFirebase(cfg) {
       return s.docs.map((d) => norm({ id: d.id, ...d.data() }));
     },
     now: () => serverTimestamp(),
+    hapusField: () => deleteField(),
+    watch: (c, id, cb, er) => onSnapshot(doc(db, c, id), (s) => cb(s.exists() ? { id: s.id, ...s.data() } : null), er),
+    watchCol: (c, cb, er) => onSnapshot(collection(db, c), (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() }))), er),
   };
 }
 
@@ -74,6 +77,9 @@ function makeMock(adminEmail) {
     del: async (c, id) => { delete col(c)[id]; save(); },
     q: async (c, conds = []) => Object.entries(col(c)).map(([id, d]) => ({ id, ...d })).filter((d) => conds.every((x) => match(d, x))),
     now: () => Date.now(),
+    hapusField: () => null,
+    watch: (c, id, cb) => { let l; const f = () => { const s = JSON.stringify(col(c)[id] || null); if (s !== l) { l = s; cb(JSON.parse(s)); } }; f(); const t = setInterval(f, 300); return () => clearInterval(t); },
+    watchCol: (c, cb) => { let l; const f = () => { const s = JSON.stringify(Object.entries(col(c)).map(([id, d]) => ({ id, ...d }))); if (s !== l) { l = s; cb(JSON.parse(s)); } }; f(); const t = setInterval(f, 300); return () => clearInterval(t); },
     _admin: adminEmail,
   };
   return api;

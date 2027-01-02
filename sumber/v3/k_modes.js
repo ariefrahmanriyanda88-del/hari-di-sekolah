@@ -2,7 +2,7 @@
 // =====================================================================
 //  JENIS GAME TUGAS GURU: Arena (ala ZEP), Battle, Balap
 // =====================================================================
-const MODES = { arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan' };
+const MODES = { arena: '🗺️ Arena petualangan', battle: '⚔️ Battle', balap: '🏎️ Balap', petualangan: '🌳 Petualangan', hutan: '🌲 Jelajah Hutan' };
 let ONLINE_MODE = {}, ONLINE_GURU = {};
 // guru mapel untuk suatu pelajaran: pemilik paket soal (Panel Guru), atau guru di jadwal kelas
 function guruMapel(code) {
@@ -25,11 +25,11 @@ function reviewHtml() {
 }
 function lapor(lesson, mode, benar, total, skor) {
   if (GURU || !window.HDS || !window.HDS.aktif || !total) return;      // mode guru: nilai percobaan tidak masuk rekap
-  const o = { mapel: lesson.s, mode, benar: Math.round(benar), total: Math.round(total), nilai: Math.round(benar / total * 100), skor: Math.round(skor || 0), jenis: lesson.lab ? 'latihan' : 'tugas', jam: lesson.lab ? '' : (lesson.a || ''), hariGame: state.day || 1, hari: dayName() };
+  const o = { mapel: lesson.s, mode, benar: Math.round(benar), total: Math.round(total), nilai: Math.round(benar / total * 100), skor: Math.round(skor || 0), jenis: lesson.mabar ? 'mabar' : lesson.lab ? 'latihan' : 'tugas', jam: lesson.lab ? '' : (lesson.mabar ? '' : lesson.a || ''), hariGame: state.day || 1, hari: dayName() };
   window.HDS.kirimNilai(o).then(() => toast('📤 Nilai terkirim ke guru'), () => toast('⚠️ Nilai belum terkirim (cek internet)'));
 }
 function modeFor(b) {
-  if (ONLINE_MODE[b.s]) return ONLINE_MODE[b.s]; const h = [...b.s].reduce((a, c) => a + c.charCodeAt(0), 0); return ['arena', 'battle', 'balap', 'petualangan'][(h + dayIdx() + toMin(b.a)) % 4]; }
+  if (ONLINE_MODE[b.s]) return ONLINE_MODE[b.s]; const h = [...b.s].reduce((a, c) => a + c.charCodeAt(0), 0); return ['arena', 'battle', 'balap', 'petualangan', 'hutan'][(h + dayIdx() + toMin(b.a)) % 5]; }
 function pickQs(bank, n) { const start = ((state.day - 1) * 2) % bank.length; const r = []; for (let i = 0; i < n; i++) r.push(bank[(start + i) % bank.length]); return r; }
 function ctl(buttons) {
   const el = $('ctl'); el.innerHTML = ''; el.classList.toggle('show', !!buttons.length);
